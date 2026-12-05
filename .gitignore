@@ -6,3 +6,9 @@ dist/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Local runs of the stats collector (stats/README.md)
+__pycache__/
+stats/output/
+stats/data/
+stats/STATS.md

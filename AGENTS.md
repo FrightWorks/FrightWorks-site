@@ -28,6 +28,14 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
   them by URL, e.g. `https://frightworks.dev/discord/no100f/cemetery.jpg`), plus `logo.jpg`, the FrightWorks no100f
   logo (512x512, from `Org Assets/FrightWorks-No100F-Icon.png`). Released builds point at these exact names: replace a
   picture in place, never rename or delete one.
+- `stats/`: the download stats collector (`dashboard.py`, Python 3, standard library only: the server runs it with
+  the system Python). Not part of the site build: the web server runs it every 5 minutes and serves the result as
+  `/stats.json`, which `src/pages/stats.astro` loads in the browser and draws with `src/lib/stats-view.ts`. Read
+  `stats/README.md` first. Keep existing `stats.json` fields stable; if one has to change meaning or go away, bump
+  `DATA_SCHEMA` in `dashboard.py` and `SCHEMA` in `stats-view.ts` in the same PR. `asset-types.json` reaches the
+  server from `main` by itself within the hour; a change to `dashboard.py`, or a rule with a new `type`, only when a
+  maintainer installs it again, so say so in the PR. Tests: `python -m unittest discover -s stats/tests`. Never commit
+  snapshots (`stats/data/`) or a token.
 - `src/styles/global.css`: design tokens. The look is "Stormy Night": dark-only, night navy, lantern amber accent,
   Luckiest Guy display (same font as the no100f launcher) with Figtree body, both self-hosted via Fontsource.
   Keep new UI on these tokens.
