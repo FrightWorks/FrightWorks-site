@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import DownloadButtons from '../../components/DownloadButtons.astro';
 import DownloadIcon from '../../components/DownloadIcon.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
+import SectionBar from '../../components/SectionBar.astro';
 import Showcase from '../../components/Showcase.astro';
 import { getDownloads } from '../../lib/downloads';
 import { DISCORD_URL } from '../../lib/links';
@@ -31,6 +32,15 @@ const guide = await getEntry('guides', game.id);
 const guideUrl = `/games/${game.id}/guide/`;
 const guideSections = guide ? (await render(guide)).headings.filter((h) => h.depth === 2) : [];
 const dl = playable ? await getDownloads(game) : null;
+// The sticky bar under a playable game's banner: one link per section the page really has.
+const sectionLinks = [
+  showcase.length > 0 && { href: '#showcase', label: 'What it changes' },
+  screenshots.length > 0 && { href: '#screenshots', label: 'Screenshots' },
+  dl && { href: '#getting-started', label: 'Getting started' },
+  guide && { href: '#guide', label: 'Guide' },
+  headings.some((h) => h.slug === 'features') && { href: '#features', label: 'Features' },
+  hasFaq && { href: '#common-questions', label: 'Questions' },
+].filter((l): l is { href: string; label: string } => Boolean(l));
 // Full-width banner: the hero, else the cover if it's sharp enough to stretch across the page.
 const banner = hero ?? (cover && cover.width >= 1280 ? cover : undefined);
 const bannerAlt = hero ? heroAlt : coverAlt;
@@ -91,6 +101,8 @@ const playNow = playable
       }
     </div>
   </section>
+
+  {dl && sectionLinks.length > 1 && <SectionBar links={sectionLinks} download="#download" />}
 
   {
     highlights.length > 0 && playable && (
