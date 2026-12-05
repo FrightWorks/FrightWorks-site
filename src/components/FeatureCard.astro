@@ -11,7 +11,7 @@ interface Props {
   game: CollectionEntry<'games'>;
 }
 const { game } = Astro.props;
-const { title, status, original, summary, hero, heroAlt, cover, coverAlt, boxart, repo, highlights } = game.data;
+const { title, status, original, summary, hero, heroAlt, cover, coverAlt, boxart, repo, highlights, showcase } = game.data;
 const release = repo ? await getLatestRelease(repo) : null;
 const href = `/games/${game.id}/`;
 const shot = hero ?? cover;
@@ -51,7 +51,11 @@ const shotAlt = hero ? heroAlt : coverAlt;
       <a class="btn btn--primary" href={`${href}#download`}>
         <DownloadIcon /> Download
       </a>
-      <a class="btn btn--ghost" href={href}>Screenshots and details</a>
+      {showcase.length > 0 ? (
+        <a class="btn btn--ghost" href={`${href}#showcase`}>See what it changes</a>
+      ) : (
+        <a class="btn btn--ghost" href={href}>Screenshots and details</a>
+      )}
     </div>
   </div>
 </article>

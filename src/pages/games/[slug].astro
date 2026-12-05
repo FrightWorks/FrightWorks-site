@@ -1,10 +1,12 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Checksum from '../../components/Checksum.astro';
 import DownloadButtons from '../../components/DownloadButtons.astro';
 import DownloadIcon from '../../components/DownloadIcon.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
+import SectionBar from '../../components/SectionBar.astro';
 import Showcase from '../../components/Showcase.astro';
 import { getDownloads } from '../../lib/downloads';
 import { DISCORD_URL } from '../../lib/links';
@@ -21,20 +23,51 @@ interface Props {
 }
 
 const { game } = Astro.props;
-const { title, status, original, summary, intro, hero, heroAlt, cover, coverAlt, boxart, highlights, steps, showcase, screenshots, screenshotsNote, requirements, repo } =
+const { title, pageTitle, status, original, summary, intro, hero, heroAlt, cover, coverAlt, boxart, highlights, steps, showcase, screenshots, screenshotsNote, requirements, repo } =
   game.data;
 const playable = status === 'playable';
 const { Content, headings } = await render(game);
-// "On this page" list beside the text on wide screens; only worth showing for a page with a few sections.
-const toc = headings.filter((h) => h.depth === 2);
-const showToc = toc.length >= 3;
 const hasFaq = headings.some((h) => h.slug === 'common-questions');
+// The game's guide (src/content/guides/<slug>.md), if it has one: a page of its own, linked from a box here.
+const guide = await getEntry('guides', game.id);
+const guideUrl = `/games/${game.id}/guide/`;
+const guideSections = guide ? (await render(guide)).headings.filter((h) => h.depth === 2) : [];
 const dl = playable ? await getDownloads(game) : null;
+// The sticky bar under a playable game's banner: one link per section the page really has.
+const sectionLinks = [
+  showcase.length > 0 && { href: '#showcase', label: 'What it changes' },
+  screenshots.length > 0 && { href: '#screenshots', label: 'Screenshots' },
+  dl && { href: '#getting-started', label: 'Getting started' },
+  guide && { href: '#guide', label: 'Guide' },
+  headings.some((h) => h.slug === 'features') && { href: '#features', label: 'Features' },
+  hasFaq && { href: '#common-questions', label: 'Questions' },
+].filter((l): l is { href: string; label: string } => Boolean(l));
 // Full-width banner: the hero, else the cover if it's sharp enough to stretch across the page.
 const banner = hero ?? (cover && cover.width >= 1280 ? cover : undefined);
 const bannerAlt = hero ? heroAlt : coverAlt;
 const ogSource = banner ?? cover ?? boxart;
 const og = ogSource ? await getImage({ src: ogSource, width: Math.min(1200, ogSource.width), format: 'jpg' }) : undefined;
+
+// What search engines are told about a released port: free software for these systems, at this version.
+const pageUrl = new URL(`/games/${game.id}/`, Astro.site).href;
+const jsonLd = dl
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      name: pageTitle ?? title,
+      description: summary,
+      url: pageUrl,
+      image: og && new URL(og.src, Astro.site).href,
+      applicationCategory: 'Game',
+      gamePlatform: 'PC',
+      operatingSystem: [(dl.windows || dl.zip) && 'Windows', (dl.linux || dl.tarball) && 'Linux'].filter(Boolean).join(', '),
+      softwareVersion: dl.release?.tag.replace(/^v/, ''),
+      dateModified: dl.release?.publishedAt.toISOString().slice(0, 10),
+      downloadUrl: `${pageUrl}#download`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@type': 'Organization', name: 'FrightWorks', url: Astro.site?.href },
+    }
+  : undefined;
 
 // A game that isn't out yet points visitors at the one they can play today.
 const playNow = playable
@@ -44,7 +77,7 @@ const playNow = playable
       .sort((a, b) => a.data.order - b.data.order)[0];
 ---
 
-<Base title={title} description={summary} image={og?.src}>
+<Base title={pageTitle ?? title} description={summary} image={og?.src} jsonLd={jsonLd}>
   <section class:list={['banner', { plain: !banner, tall: banner && dl }]}>
     {
       banner && (
@@ -90,6 +123,8 @@ const playNow = playable
       }
     </div>
   </section>
+
+  {dl && sectionLinks.length > 1 && <SectionBar links={sectionLinks} download="#download" />}
 
   {
     highlights.length > 0 && playable && (
@@ -164,6 +199,7 @@ const playNow = playable
                     {dl.windows.size && <span class="size">{formatSize(dl.windows.size)}</span>}
                   </p>
                   <span>Windows installer. No admin rights, updates itself.</span>
+                  <Checksum sha256={dl.windows.sha256} tag={dl.release?.tag} />
                 </div>
                 <a class="btn btn--primary" href={dl.windows.url}>
                   <DownloadIcon /> Windows
@@ -178,6 +214,7 @@ const playNow = playable
                     {dl.zip.size && <span class="size">{formatSize(dl.zip.size)}</span>}
                   </p>
                   <span>Portable zip. Everything in one folder.</span>
+                  <Checksum sha256={dl.zip.sha256} tag={dl.release?.tag} />
                 </div>
                 <a class="btn btn--ghost" href={dl.zip.url}>
                   Zip
@@ -192,6 +229,7 @@ const playNow = playable
                     {dl.linux.size && <span class="size">{formatSize(dl.linux.size)}</span>}
                   </p>
                   <span>Linux x86_64, beta. Needs Vulkan and FUSE.</span>
+                  <Checksum sha256={dl.linux.sha256} tag={dl.release?.tag} />
                 </div>
                 <a class="btn btn--alt" href={dl.linux.url}>
                   <DownloadIcon /> Linux (beta)
@@ -206,6 +244,7 @@ const playNow = playable
                     {dl.tarball.size && <span class="size">{formatSize(dl.tarball.size)}</span>}
                   </p>
                   <span>Portable Linux build. Everything in one folder, no FUSE needed.</span>
+                  <Checksum sha256={dl.tarball.sha256} tag={dl.release?.tag} />
                 </div>
                 <a class="btn btn--ghost" href={dl.tarball.url}>
                   Tarball
@@ -236,26 +275,35 @@ const playNow = playable
     )
   }
 
+  {
+    guide && (
+      <section class="wrap guide-wrap" id="guide">
+        <div class="guide">
+          <div class="guide-head">
+            <h2 class="display">Player's guide</h2>
+            {guide.data.summary && <p class="lead">{guide.data.summary}</p>}
+          </div>
+          {/* Each entry keeps the id its section had while the guide was part of this page, so old links
+              to /games/<slug>/#keys and the like land on the pointer to the section's new home. */}
+          <ul class="guide-links">
+            {guideSections.map((h) => (
+              <li id={h.slug}>
+                <a href={`${guideUrl}#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+          <a class="btn btn--ghost" href={guideUrl}>
+            Open the guide
+          </a>
+        </div>
+      </section>
+    )
+  }
+
   <section class="wrap body">
-    <div class:list={['body-grid', { 'has-toc': showToc }]}>
-      <article class="prose">
-        <Content />
-      </article>
-      {
-        showToc && (
-          <nav class="toc" aria-label="On this page">
-            <p>On this page</p>
-            <ul>
-              {toc.map((h) => (
-                <li>
-                  <a href={`#${h.slug}`}>{h.text}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )
-      }
-    </div>
+    <article class="prose">
+      <Content />
+    </article>
     {
       playable && repo && (
         <p class="port-links">
@@ -303,44 +351,6 @@ const playNow = playable
   }
 
 </Base>
-
-<script>
-  // Highlight the "On this page" entry for the section being read: the last heading that has
-  // scrolled past 40% of the window's height, or the last one once the page is scrolled to the end.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
-  const sections = links
-    .map((link) => ({ link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
-    .filter((s): s is { link: HTMLAnchorElement; heading: HTMLElement } => s.heading !== null);
-
-  if (sections.length > 0) {
-    let queued = false;
-    const update = () => {
-      queued = false;
-      const line = window.innerHeight * 0.4;
-      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      let current = atEnd ? sections[sections.length - 1] : undefined;
-      if (!current) {
-        for (const s of sections) {
-          if (s.heading.getBoundingClientRect().top <= line) current = s;
-          else break;
-        }
-      }
-      for (const s of sections) {
-        if (s === current) s.link.setAttribute('aria-current', 'location');
-        else s.link.removeAttribute('aria-current');
-      }
-    };
-    const queue = () => {
-      if (!queued) {
-        queued = true;
-        requestAnimationFrame(update);
-      }
-    };
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    update();
-  }
-</script>
 
 <style>
   .banner {
@@ -645,68 +655,65 @@ const playNow = playable
   .body {
     padding-block: 56px 80px;
   }
-  .toc {
-    display: none;
+  /* The box that points at the game's guide. */
+  .guide-wrap {
+    padding-top: 28px;
   }
-  /* Wide screens: the text keeps its reading width and the free column on the right holds a list of
-     the page's sections that stays in view while scrolling. */
-  @media (min-width: 1080px) {
-    .body-grid.has-toc {
-      display: grid;
-      grid-template-columns: minmax(0, 70ch) 240px;
-      justify-content: space-between;
-      gap: 64px;
-    }
-    .toc {
-      display: block;
-      position: sticky;
-      top: 32px;
-      align-self: start;
-      margin-top: 2.5rem;
-      padding-left: 20px;
-      border-left: 2px solid var(--line);
-    }
+  .guide {
+    background: var(--panel);
+    border-radius: 24px;
+    padding: clamp(24px, 4vw, 40px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px 40px;
   }
-  .toc p {
-    margin: 0 0 10px;
-    color: var(--faint);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .guide-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
-  .toc ul {
+  .guide h2 {
+    margin: 0;
+    font-size: 1.875rem;
+  }
+  .guide-links {
+    grid-column: 1 / -1;
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 10px;
   }
-  .toc a {
-    color: var(--muted);
-    font-size: 0.9375rem;
+  .guide-links a {
+    display: inline-flex;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 2px solid var(--line-dashed);
     font-weight: 600;
+    font-size: 0.9375rem;
   }
-  .toc a:hover {
+  .guide-links a:hover,
+  .guide-links li:target a {
+    border-color: var(--lantern);
     color: var(--lantern);
   }
-  .toc li {
-    position: relative;
+  .guide .btn {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 1rem;
+    padding: 12px 22px;
   }
-  /* The current section: amber text and an amber bar over the list's left rule. */
-  .toc a[aria-current] {
-    color: var(--lantern);
-  }
-  .toc a[aria-current]::before {
-    content: '';
-    position: absolute;
-    left: -22px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    border-radius: 2px;
-    background: var(--lantern);
+  @media (max-width: 639px) {
+    .guide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .guide .btn {
+      grid-row: auto;
+      grid-column: 1;
+      justify-self: start;
+    }
   }
 
   .meanwhile-wrap {

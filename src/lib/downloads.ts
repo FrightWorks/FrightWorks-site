@@ -6,6 +6,8 @@ export interface DownloadFile {
   file: string;
   /** Bytes, from the latest release. Missing when the GitHub API couldn't be reached. */
   size?: number;
+  /** Hex SHA-256 of the latest release's copy. Missing like `size`. */
+  sha256?: string;
 }
 
 export interface GameDownloads {
@@ -26,22 +28,26 @@ export async function getDownloads(game: CollectionEntry<'games'>): Promise<Game
 
   const release = await getLatestRelease(repo);
   const result: GameDownloads = { release, releasesUrl: latestReleaseUrl(repo) };
-  const sizeOf = (file: string) => release?.assets.find((a) => a.name === file)?.size;
+  // Size and checksum of a stably named file, as they are in the latest release.
+  const known = (file: string) => {
+    const asset = release?.assets.find((a) => a.name === file);
+    return { size: asset?.size, sha256: asset?.sha256 };
+  };
 
   if (downloads?.windowsInstaller) {
     const file = downloads.windowsInstaller;
-    result.windows = { file, url: latestDownloadUrl(repo, file), size: sizeOf(file) };
+    result.windows = { file, url: latestDownloadUrl(repo, file), ...known(file) };
   }
   if (downloads?.linuxAppImage) {
     const file = downloads.linuxAppImage;
-    result.linux = { file, url: latestDownloadUrl(repo, file), size: sizeOf(file) };
+    result.linux = { file, url: latestDownloadUrl(repo, file), ...known(file) };
   }
   // Versioned names: only known when the GitHub API answered, so these buttons need a rebuild per release.
   const versioned = (pattern?: string): DownloadFile | undefined => {
     if (!pattern || !release) return undefined;
     const re = new RegExp(pattern);
     const asset = release.assets.find((a) => re.test(a.name));
-    return asset ? { file: asset.name, url: asset.url, size: asset.size } : undefined;
+    return asset ? { file: asset.name, url: asset.url, size: asset.size, sha256: asset.sha256 } : undefined;
   };
   result.zip = versioned(downloads?.zipPattern);
   result.tarball = versioned(downloads?.tarballPattern);

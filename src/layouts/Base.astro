@@ -5,12 +5,17 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
+import { defaultShareImage } from '../lib/share';
+
 interface Props {
   title?: string;
   description?: string;
+  /** Picture shown with a link to the page. The site's default is used when it's missing. */
   image?: string;
   /** The home page draws its own header over the hero image. */
   overlayHeader?: boolean;
+  /** schema.org data about the page, for search engines. */
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
@@ -18,11 +23,13 @@ const {
   description = 'Unofficial PC ports of Scooby-Doo! games, statically recompiled. No emulator, no game data included.',
   image,
   overlayHeader = false,
+  jsonLd,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · FrightWorks` : 'FrightWorks: Scooby-Doo! games, ported to PC';
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const shareImage = image ?? (await defaultShareImage());
+const ogImage = shareImage ? new URL(shareImage, Astro.site).href : undefined;
 ---
 
 <!doctype html>
@@ -33,7 +40,11 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {/* The .ico is for browsers that can't show an SVG icon; phones use the touch icon and the manifest's. */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#0d1029" />
     <meta property="og:type" content="website" />
@@ -43,6 +54,8 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {/* "<" is escaped so nothing in the data can end the script element. */}
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

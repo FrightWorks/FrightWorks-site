@@ -1,0 +1,51 @@
+---
+// A download's SHA-256, folded away under the file's description. GitHub computes it for every release
+// file and the build reads it with the release, so it belongs to that version: the label says which.
+interface Props {
+  sha256?: string;
+  /** The release the checksum was read from, e.g. "v1.2.1". */
+  tag?: string;
+}
+const { sha256, tag } = Astro.props;
+---
+
+{
+  sha256 && (
+    <details>
+      <summary>SHA-256{tag && ` (${tag})`}</summary>
+      <code>{sha256}</code>
+      <p>
+        To check your download: <code>Get-FileHash</code> and the file's name in PowerShell, or <code>sha256sum</code> on Linux.
+      </p>
+    </details>
+  )
+}
+
+<style>
+  details {
+    margin-top: 4px;
+    color: var(--faint);
+    font-size: 0.875rem;
+  }
+  summary {
+    width: fit-content;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  summary:hover {
+    color: var(--lantern);
+  }
+  code {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+  details > code {
+    display: block;
+    margin-top: 6px;
+    color: var(--moon-soft);
+    user-select: all;
+  }
+  p {
+    margin: 6px 0 0;
+  }
+</style>
