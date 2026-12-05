@@ -1,0 +1,157 @@
+---
+// The home page's card for a playable game: a wide card with a screenshot, the GameCube case, the
+// first highlights and a Download button. Games that aren't out yet use GameCard.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import DownloadIcon from './DownloadIcon.astro';
+import { getLatestRelease } from '../lib/releases';
+import { statusChip } from '../lib/status';
+
+interface Props {
+  game: CollectionEntry<'games'>;
+}
+const { game } = Astro.props;
+const { title, status, original, summary, hero, heroAlt, cover, coverAlt, boxart, repo, highlights } = game.data;
+const release = repo ? await getLatestRelease(repo) : null;
+const href = `/games/${game.id}/`;
+const shot = hero ?? cover;
+const shotAlt = hero ? heroAlt : coverAlt;
+---
+
+<article class="feature">
+  {
+    shot && (
+      <a class="art" href={href} tabindex="-1">
+        <Image src={shot} alt={shotAlt ?? ''} widths={[640, 960, 1280]} sizes="(min-width: 861px) 690px, 100vw" class="shot" />
+        {boxart && <Image src={boxart} alt={`${title} GameCube case`} widths={[160, 320]} sizes="130px" class="box" />}
+      </a>
+    )
+  }
+  <div class="body">
+    <div class="chips">
+      <span class={`chip ${statusChip[status].className}`}>{statusChip[status].label}</span>
+      {original && <span class="chip">{original}</span>}
+      {release && <span class="chip">{release.tag}</span>}
+    </div>
+    <h3 class="display"><a href={href}>{title}</a></h3>
+    <p class="lead">{summary}</p>
+    {
+      highlights.length > 0 && (
+        <ul class="facts" aria-label="Highlights">
+          {highlights.slice(0, 4).map((h) => (
+            <li>
+              <span class="display">{h.value}</span>
+              {h.label}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="actions">
+      <a class="btn btn--primary" href={`${href}#download`}>
+        <DownloadIcon /> Download
+      </a>
+      <a class="btn btn--ghost" href={href}>Screenshots and details</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    background: var(--panel);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .art {
+    position: relative;
+    display: block;
+    min-height: 340px;
+    background: var(--night-deep);
+  }
+  .shot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .box {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    height: 52%;
+    width: auto;
+    border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  }
+  .body {
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
+  }
+  .facts {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: start;
+    gap: 10px 24px;
+  }
+  .facts li {
+    display: flex;
+    flex-direction: column;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .facts .display {
+    color: var(--lantern);
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .btn {
+    padding: 13px 22px;
+    font-size: 1.0625rem;
+  }
+  @media (max-width: 860px) {
+    .feature {
+      grid-template-columns: 1fr;
+    }
+    .art {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+    .body {
+      padding: 28px;
+    }
+    .facts {
+      grid-template-columns: repeat(2, auto);
+    }
+  }
+  @media (max-width: 520px) {
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

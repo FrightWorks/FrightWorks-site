@@ -14,18 +14,24 @@ const games = defineCollection({
       // Shown as a chip, e.g. "GameCube · 2002". Omit while unannounced.
       original: z.string().optional(),
       summary: z.string(),
+      // Longer line under the title on the game's own page. The summary is used when it's missing.
+      intro: z.string().optional(),
       // Sort order on the home page, lowest first.
       order: z.number(),
       // GitHub repo ("owner/name"). Releases and download links come from it.
       repo: z.string().optional(),
-      // The home page features the playable game with the lowest order.
+      // Wide screenshot of the port: the banner of the game's page, its card on the home page and
+      // one of the home page's hero pictures.
       hero: image().optional(),
       heroAlt: z.string().optional(),
       cover: image().optional(),
       coverAlt: z.string().optional(),
       // Front of the original GameCube case, shown beside the cover on the game's card.
       boxart: image().optional(),
+      // Shown as a strip on the game's page; the home page's card shows the first four.
       highlights: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+      // "Getting started" cards on the game's page, in order. Plain text; `note` is a smaller line under it.
+      steps: z.array(z.object({ title: z.string(), text: z.string(), note: z.string().optional() })).default([]),
       screenshots: z.array(z.object({ src: image(), caption: z.string() })).default([]),
       // Line under the screenshots heading, e.g. how current a work-in-progress gallery is.
       screenshotsNote: z.string().optional(),
