@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Checksum from '../../components/Checksum.astro';
 import DownloadButtons from '../../components/DownloadButtons.astro';
 import DownloadIcon from '../../components/DownloadIcon.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
@@ -177,6 +178,7 @@ const playNow = playable
                     {dl.windows.size && <span class="size">{formatSize(dl.windows.size)}</span>}
                   </p>
                   <span>Windows installer. No admin rights, updates itself.</span>
+                  <Checksum sha256={dl.windows.sha256} tag={dl.release?.tag} />
                 </div>
                 <a class="btn btn--primary" href={dl.windows.url}>
                   <DownloadIcon /> Windows
@@ -191,6 +193,7 @@ const playNow = playable
                     {dl.zip.size && <span class="size">{formatSize(dl.zip.size)}</span>}
                   </p>
                   <span>Portable zip. Everything in one folder.</span>
+                  <Checksum sha256={dl.zip.sha256} tag={dl.release?.tag} />
                 </div>
                 <a class="btn btn--ghost" href={dl.zip.url}>
                   Zip
@@ -205,6 +208,7 @@ const playNow = playable
                     {dl.linux.size && <span class="size">{formatSize(dl.linux.size)}</span>}
                   </p>
                   <span>Linux x86_64, beta. Needs Vulkan and FUSE.</span>
+                  <Checksum sha256={dl.linux.sha256} tag={dl.release?.tag} />
                 </div>
                 <a class="btn btn--alt" href={dl.linux.url}>
                   <DownloadIcon /> Linux (beta)
@@ -219,6 +223,7 @@ const playNow = playable
                     {dl.tarball.size && <span class="size">{formatSize(dl.tarball.size)}</span>}
                   </p>
                   <span>Portable Linux build. Everything in one folder, no FUSE needed.</span>
+                  <Checksum sha256={dl.tarball.sha256} tag={dl.release?.tag} />
                 </div>
                 <a class="btn btn--ghost" href={dl.tarball.url}>
                   Tarball

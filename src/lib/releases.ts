@@ -6,6 +6,8 @@ export interface ReleaseAsset {
   name: string;
   url: string;
   size: number;
+  /** Hex SHA-256 of the file, as GitHub computed it. Missing on releases older than GitHub's digests. */
+  sha256?: string;
 }
 
 export interface Release {
@@ -39,11 +41,14 @@ async function fetchLatest(repo: string): Promise<Release | null> {
       name: data.name ?? data.tag_name,
       url: data.html_url,
       publishedAt: new Date(data.published_at),
-      assets: (data.assets ?? []).map((a: { name: string; browser_download_url: string; size: number }) => ({
-        name: a.name,
-        url: a.browser_download_url,
-        size: a.size,
-      })),
+      assets: (data.assets ?? []).map(
+        (a: { name: string; browser_download_url: string; size: number; digest?: string | null }) => ({
+          name: a.name,
+          url: a.browser_download_url,
+          size: a.size,
+          sha256: a.digest?.startsWith('sha256:') ? a.digest.slice('sha256:'.length) : undefined,
+        }),
+      ),
     };
   } catch (err) {
     console.warn(`[releases] ${repo}: ${(err as Error).message}; using fallback links.`);
