@@ -114,6 +114,13 @@ const subline = (...parts: (string | number | undefined)[]) =>
     )
   }
 </div>
+{/* Visitors on Linux get the Linux build first. Inline, so the buttons are in their final order when they
+    are first drawn. Android also calls itself Linux and is left alone. */}
+<script is:inline>
+  if (/Linux|CrOS/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
+    document.currentScript.previousElementSibling.classList.add('linux-first');
+  }
+</script>
 
 <style>
   .actions {
@@ -121,6 +128,10 @@ const subline = (...parts: (string | number | undefined)[]) =>
     flex-wrap: wrap;
     gap: 14px;
     margin-top: 6px;
+  }
+  .actions.linux-first .split--linux,
+  .actions.linux-first .btn--alt {
+    order: -1;
   }
   .btn-text {
     display: flex;
