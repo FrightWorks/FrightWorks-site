@@ -1,5 +1,6 @@
 ---
 title: Mystery Mayhem
+pageTitle: "Scooby-Doo! Mystery Mayhem for PC (planned)"
 status: planned
 original: GameCube · 2004
 cover: ../../assets/title-screens/mystery-mayhem.png

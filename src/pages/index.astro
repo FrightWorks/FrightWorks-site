@@ -43,9 +43,11 @@ const platforms = [lead?.data.downloads?.windowsInstaller && 'Windows', lead?.da
   .filter(Boolean)
   .join(' and ');
 const og = panels[0] ? await getImage({ src: panels[0], width: 1200, format: 'jpg' }) : undefined;
+// Tells search engines the site's name, so results show "FrightWorks" and not the bare address.
+const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'FrightWorks', url: Astro.site?.href };
 ---
 
-<Base overlayHeader image={og?.src}>
+<Base overlayHeader image={og?.src} jsonLd={jsonLd}>
   <section class="hero">
     {
       panels.length > 0 && (

@@ -1,5 +1,6 @@
 ---
 title: Unmasked
+pageTitle: "Scooby-Doo! Unmasked for PC (in development)"
 status: in-development
 original: GameCube · 2005
 cover: ../../assets/title-screens/unmasked.png

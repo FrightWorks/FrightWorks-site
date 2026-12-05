@@ -23,7 +23,7 @@ interface Props {
 }
 
 const { game } = Astro.props;
-const { title, status, original, summary, intro, hero, heroAlt, cover, coverAlt, boxart, highlights, steps, showcase, screenshots, screenshotsNote, requirements, repo } =
+const { title, pageTitle, status, original, summary, intro, hero, heroAlt, cover, coverAlt, boxart, highlights, steps, showcase, screenshots, screenshotsNote, requirements, repo } =
   game.data;
 const playable = status === 'playable';
 const { Content, headings } = await render(game);
@@ -48,6 +48,27 @@ const bannerAlt = hero ? heroAlt : coverAlt;
 const ogSource = banner ?? cover ?? boxart;
 const og = ogSource ? await getImage({ src: ogSource, width: Math.min(1200, ogSource.width), format: 'jpg' }) : undefined;
 
+// What search engines are told about a released port: free software for these systems, at this version.
+const pageUrl = new URL(`/games/${game.id}/`, Astro.site).href;
+const jsonLd = dl
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      name: pageTitle ?? title,
+      description: summary,
+      url: pageUrl,
+      image: og && new URL(og.src, Astro.site).href,
+      applicationCategory: 'Game',
+      gamePlatform: 'PC',
+      operatingSystem: [(dl.windows || dl.zip) && 'Windows', (dl.linux || dl.tarball) && 'Linux'].filter(Boolean).join(', '),
+      softwareVersion: dl.release?.tag.replace(/^v/, ''),
+      dateModified: dl.release?.publishedAt.toISOString().slice(0, 10),
+      downloadUrl: `${pageUrl}#download`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@type': 'Organization', name: 'FrightWorks', url: Astro.site?.href },
+    }
+  : undefined;
+
 // A game that isn't out yet points visitors at the one they can play today.
 const playNow = playable
   ? undefined
@@ -56,7 +77,7 @@ const playNow = playable
       .sort((a, b) => a.data.order - b.data.order)[0];
 ---
 
-<Base title={title} description={summary} image={og?.src}>
+<Base title={pageTitle ?? title} description={summary} image={og?.src} jsonLd={jsonLd}>
   <section class:list={['banner', { plain: !banner, tall: banner && dl }]}>
     {
       banner && (

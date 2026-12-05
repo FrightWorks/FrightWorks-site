@@ -13,6 +13,9 @@ const games = defineCollection({
     const block = { title: z.string(), text: z.string().optional(), note: z.string().optional() };
     return z.object({
       title: z.string(),
+      // The game page's name in the browser tab, search results and shared links, where "Unmasked"
+      // alone says too little. The title is used when it's missing.
+      pageTitle: z.string().optional(),
       // playable: released; in-development: being worked on ("Coming soon"); planned: announced, not started.
       status: z.enum(['playable', 'in-development', 'planned']),
       // Shown as a chip, e.g. "GameCube · 2002". Omit while unannounced.
