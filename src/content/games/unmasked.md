@@ -3,6 +3,8 @@ title: Unmasked
 pageTitle: "Scooby-Doo! Unmasked for PC (in development)"
 status: in-development
 original: GameCube · 2005
+hero: ../../assets/screenshots/unmasked/aquarium.jpg
+heroAlt: The aquarium level in the Unmasked port, in widescreen
 cover: ../../assets/title-screens/unmasked.png
 coverAlt: Title screen of the original Scooby-Doo! Unmasked
 boxart: ../../assets/boxart/unmasked.png
