@@ -30,10 +30,13 @@ const required = [
   // The web server's deploy puller refuses a build without these two.
   'index.html',
   '404.html',
-  // The VPS cache warmer starts from the sitemap.
+  // The VPS cache warmer starts from the sitemap, and reads warm.txt for the files no page links to.
   'sitemap-index.xml',
+  'warm.txt',
   // Linked from released games, the Discord bot's app settings and the org profile.
   'games/no100f/index.html',
+  // The game page's old section links (#keys, #linux-beta, ...) point here.
+  'games/no100f/guide/index.html',
   'bot/privacy/index.html',
   'bot/terms/index.html',
   'stats/index.html',
