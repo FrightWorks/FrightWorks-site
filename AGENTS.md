@@ -19,7 +19,25 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
 - `src/pages/games/[slug].astro`: one template for every game page. A section shows only when the game's file has data
   for it (`downloads`, `highlights`, `steps`, `showcase`, `screenshots`). Game-specific text belongs in the game's
   file, not in the template. Other pages and released games link to `/games/<slug>/` and its `#download` anchor: keep
-  both.
+  both. `pageTitle` is the page's name in the tab, search results and shared links. A released game's page also
+  carries schema.org data (`jsonLd`, written out by `Base.astro`) and, once the banner has scrolled away, a sticky
+  bar with a link per section and a Download button (`SectionBar.astro`).
+- `src/content/guides/<slug>.md` → `/games/<slug>/guide/` (`src/pages/games/[slug]/guide.astro`): the game's
+  player's guide, the reference text that would bury the game page (installing, Linux, keys, updates, file
+  locations, disc extras). The game page shows a "Player's guide" box with a link per `## ` section of the guide.
+  Each link's list item carries the section's id, so links to the game page's old sections
+  (`/games/no100f/#keys`, `#linux-beta`, `#updates`, ...) land on the pointer: when a section is renamed, old links
+  to it stop landing there, so keep the headings stable.
+- "All downloads" shows each file's SHA-256 (`Checksum.astro`), read from the release's asset digests at build time
+  and labelled with that release's tag. It is the checksum of the release the site was last built for.
+- `src/layouts/Base.astro`: the page head. A page without a picture of its own shares the banner of the first game
+  that has one (`src/lib/share.ts`). Icons in `public/` are rendered from `favicon.svg` (ImageMagick):
+  `apple-touch-icon.png` (180), `icon-192.png` and `icon-512.png` (listed in `manifest.json`), `favicon.ico`
+  (16/32/48). Render them again when the SVG changes.
+- `src/components/Header.astro`: at phone width GitHub and Discord are icons beside the logo, so the page links fit
+  on one line. A new link has to fit that line at 360 px, or go in the footer.
+- `src/pages/warm.txt.ts` → `/warm.txt`: every file in `public/`, one path per line. The VPS cache warmer
+  (frightworks-infra, `vps/cache-warm.sh`) reads it, because nothing links to most of those files.
 - `src/components/Showcase.astro`: "What the port changes" on a game page, drawn from the game's `showcase` list: a
   before and after slider or side-by-side pair (`compare`), one view with a button per picture (`switch`), small
   pictures in a row (`row`). Pictures live in `src/assets/showcase/<slug>/`. The two pictures of a slider and all
@@ -61,5 +79,5 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
   formats, checksums), `ps2-xbox-extras.md` (cutscenes, textures and sound from the player's own PS2 or Xbox disc) and
   `building.md`. Take no100f facts from the README plus those pages.
 - Run `npm run build` before committing; it must finish without errors. It ends with `scripts/check-dist.mjs`, which
-  fails the build if a file that something outside this repo loads by exact URL (the Discord pictures, the game, bot
-  and stats pages) is missing from `dist/`. Add to its list when a new outside link appears.
+  fails the build if a file that something outside this repo loads by exact URL (the Discord pictures, the game,
+  guide, bot and stats pages, `warm.txt`) is missing from `dist/`. Add to its list when a new outside link appears.
