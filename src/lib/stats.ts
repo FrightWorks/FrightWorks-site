@@ -1,11 +1,11 @@
 // Download stats, fetched once per build for the stats page's fallback. The FrightWorks web server regenerates
-// stats.json every 5 minutes (FrightWorks/download-stats' dashboard.py, run by a timer set up in frightworks-infra)
+// stats.json every 5 minutes (stats/dashboard.py in this repo, run by a timer on the server; see stats/README.md)
 // and serves it at /stats.json; the page itself loads that file in the browser, so it doesn't wait for a rebuild.
 // Never call the GitHub API from the browser: /stats.json is our own file. If it can't be read at build time, the
 // page starts with a "couldn't be loaded" note and the browser fills it in.
 //
-// For local work, point STATS_FILE at a local copy (python dashboard.py --out some/dir/index.html writes stats.json
-// next to it).
+// For local work, point STATS_FILE at a local copy (python stats/dashboard.py --out some/dir/index.html writes
+// stats.json next to it).
 
 import { readFile } from 'node:fs/promises';
 import { usable, type Stats } from './stats-view';

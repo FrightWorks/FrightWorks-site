@@ -3,7 +3,8 @@
 // every few minutes after. Browser-safe: no Node imports. Every value from the JSON goes through esc().
 
 export const SCHEMA = 1;
-export const STATS_REPO_URL = 'https://github.com/FrightWorks/download-stats';
+// The collector and its description: stats/ in this repo.
+export const STATS_REPO_URL = 'https://github.com/FrightWorks/FrightWorks-site/tree/main/stats';
 
 export type Platform = 'Windows' | 'Linux';
 export const PLATFORMS: Platform[] = ['Windows', 'Linux'];
@@ -213,6 +214,6 @@ export function renderStats(stats: Stats, open?: Set<string>): string {
 export function renderUnavailable(): string {
   return (
     `<p class="lead intro">The stats couldn't be loaded. They're collected by the ` +
-    `<a href="${STATS_REPO_URL}">download-stats</a> scripts every 5 minutes; try again in a moment.</p>`
+    `<a href="${STATS_REPO_URL}">stats collector</a> every 5 minutes; try again in a moment.</p>`
   );
 }
