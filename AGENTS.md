@@ -13,7 +13,12 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
 
 - `src/content/games/*.md`: one file per game; the file name is the URL slug (`/games/<slug>/`). The schema is in
   `src/content.config.ts`. Adding a game = adding a file plus its screenshots under `src/assets/screenshots/<slug>/`.
-  The home page features the playable game with the lowest `order`.
+- `src/pages/index.astro`: the landing page for every port. Nothing on it is written for one game: the hero pictures
+  come from each game's `hero` and `screenshots` in turn, the main button goes to the playable game with the lowest
+  `order`, playable games get a wide card (`FeatureCard.astro`) and the others the dashed `GameCard.astro`.
+- `src/pages/games/[slug].astro`: one template for every game page. A section shows only when the game's file has data
+  for it (`downloads`, `highlights`, `steps`, `screenshots`). Game-specific text belongs in the game's file, not in
+  the template. Other pages and released games link to `/games/<slug>/` and its `#download` anchor: keep both.
 - `src/lib/releases.ts`: fetches each game's latest GitHub release at build time (uses `GITHUB_TOKEN` if set). Never
   call the GitHub API from the browser. If the API fails the build still succeeds and pages fall back to
   `/releases/latest` links.
@@ -40,4 +45,6 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
   locations, moving from an earlier version, keys, controllers, Linux, developer tools), `disc.md` (which disc version,
   formats, checksums), `ps2-xbox-extras.md` (cutscenes, textures and sound from the player's own PS2 or Xbox disc) and
   `building.md`. Take no100f facts from the README plus those pages.
-- Run `npm run build` before committing; it must finish without errors.
+- Run `npm run build` before committing; it must finish without errors. It ends with `scripts/check-dist.mjs`, which
+  fails the build if a file that something outside this repo loads by exact URL (the Discord pictures, the game, bot
+  and stats pages) is missing from `dist/`. Add to its list when a new outside link appears.

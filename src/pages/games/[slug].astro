@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import DownloadButtons from '../../components/DownloadButtons.astro';
 import DownloadIcon from '../../components/DownloadIcon.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import { getDownloads } from '../../lib/downloads';
@@ -19,13 +20,14 @@ interface Props {
 }
 
 const { game } = Astro.props;
-const { title, status, original, summary, hero, heroAlt, cover, coverAlt, boxart, screenshots, screenshotsNote, requirements } =
+const { title, status, original, summary, intro, hero, heroAlt, cover, coverAlt, boxart, highlights, steps, screenshots, screenshotsNote, requirements, repo } =
   game.data;
 const playable = status === 'playable';
 const { Content, headings } = await render(game);
 // "On this page" list beside the text on wide screens; only worth showing for a page with a few sections.
 const toc = headings.filter((h) => h.depth === 2);
 const showToc = toc.length >= 3;
+const hasFaq = headings.some((h) => h.slug === 'common-questions');
 const dl = playable ? await getDownloads(game) : null;
 // Full-width banner: the hero, else the cover if it's sharp enough to stretch across the page.
 const banner = hero ?? (cover && cover.width >= 1280 ? cover : undefined);
@@ -42,7 +44,7 @@ const playNow = playable
 ---
 
 <Base title={title} description={summary} image={og?.src}>
-  <section class:list={['banner', { plain: !banner }]}>
+  <section class:list={['banner', { plain: !banner, tall: banner && dl }]}>
     {
       banner && (
         <Image
@@ -66,16 +68,73 @@ const playNow = playable
         {original && <span class="chip">{original}</span>}
       </div>
       <h1 class="display">{title}</h1>
-      <p class="intro">{summary}</p>
+      <p class="intro">{intro ?? summary}</p>
+      {
+        dl && (
+          <div class="get" id="download">
+            <DownloadButtons dl={dl} />
+            {requirements && (
+              <p class="need">
+                You need your own disc image: <strong>{requirements}</strong>. No game data is included.
+                {hasFaq && (
+                  <>
+                    {' '}
+                    <a href="#common-questions">Common questions</a>
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+        )
+      }
     </div>
   </section>
 
   {
+    highlights.length > 0 && playable && (
+      <section class="strip" aria-label="Highlights">
+        <ul class="wrap strip-grid">
+          {highlights.map((h) => (
+            <li>
+              <span class="display">{h.value}</span>
+              <span>{h.label}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    screenshots.length > 0 && playable && (
+      <section class="wrap shots-wrap" id="screenshots">
+        <div class="shots-head">
+          <h2 class="display section-title">Screenshots</h2>
+          {screenshotsNote && <p class="lead">{screenshotsNote}</p>}
+        </div>
+        <ScreenshotGallery shots={screenshots} />
+      </section>
+    )
+  }
+  {
     dl && (
-      <section class="wrap" id="download">
-        <div class="download">
+      <section class="wrap start" id="getting-started">
+        <h2 class="display section-title">Getting started</h2>
+        {steps.length > 0 && (
+          <ol class="steps">
+            {steps.map((step, i) => (
+              <li>
+                <span class="display num" aria-hidden="true">{i + 1}</span>
+                <strong>{step.title}</strong>
+                <span>{step.text}</span>
+                {step.note && <span class="note">{step.note}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+        <div class="download" id="files">
           <div class="dl-head">
-            <h2 class="display">Download</h2>
+            <h3 class="display">All downloads</h3>
             {dl.release ? (
               <p class="lead">
                 <a href={dl.release.url}>{dl.release.tag}</a>, released {formatDate(dl.release.publishedAt)}
@@ -167,17 +226,6 @@ const playNow = playable
     )
   }
 
-  {
-    screenshots.length > 0 && playable && (
-      <section class="wrap shots-wrap" id="screenshots">
-        <div class="shots-head">
-          <h2 class="display section-title">Screenshots</h2>
-          {screenshotsNote && <p class="lead">{screenshotsNote}</p>}
-        </div>
-        <ScreenshotGallery shots={screenshots} />
-      </section>
-    )
-  }
   <section class="wrap body">
     <div class:list={['body-grid', { 'has-toc': showToc }]}>
       <article class="prose">
@@ -198,6 +246,16 @@ const playNow = playable
         )
       }
     </div>
+    {
+      playable && repo && (
+        <p class="port-links">
+          <a href={`https://github.com/${repo}`}>Source on GitHub</a>
+          <a href={`https://github.com/${repo}/issues`}>Report a bug</a>
+          <a href={`https://github.com/${repo}/releases`}>All releases</a>
+          <a href={`https://github.com/${repo}/blob/main/LICENSE`}>License</a>
+        </p>
+      )
+    }
   </section>
 
   {
@@ -305,6 +363,128 @@ const playNow = playable
     flex-direction: column;
     gap: 16px;
   }
+  /* A playable game: room for the download buttons over the picture, which stays visible on the right. */
+  .banner.tall {
+    min-height: min(680px, 86svh);
+  }
+  .banner.tall .banner-shade {
+    background:
+      linear-gradient(180deg, rgba(13, 16, 41, 0.35) 0%, rgba(13, 16, 41, 0.1) 30%, rgba(13, 16, 41, 0.5) 62%, var(--night) 100%),
+      linear-gradient(90deg, rgba(13, 16, 41, 0.75) 0%, rgba(13, 16, 41, 0.35) 45%, rgba(13, 16, 41, 0) 75%);
+  }
+  .banner.tall .banner-copy {
+    padding-bottom: 64px;
+  }
+  .get {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 6px;
+    scroll-margin-top: 24px;
+  }
+  .need {
+    margin: 0;
+    max-width: 620px;
+    padding-left: 14px;
+    border-left: 3px solid var(--lantern);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--moon-soft);
+  }
+  .need strong {
+    color: var(--moon);
+  }
+  .need a {
+    color: var(--lantern);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .need a:hover {
+    text-decoration: underline;
+  }
+
+  /* Highlights strip */
+  .strip {
+    border-block: 1px solid var(--line);
+    background: var(--night-band);
+  }
+  .strip-grid {
+    list-style: none;
+    margin-block: 0;
+    margin-inline: auto;
+    padding-block: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 24px;
+  }
+  .strip-grid li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .strip-grid .display {
+    font-size: 2.125rem;
+    color: var(--lantern);
+    line-height: 1.1;
+  }
+
+  /* Getting started: the steps, then every file of the latest release. */
+  .start {
+    padding-top: 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    scroll-margin-top: 8px;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 20px;
+  }
+  .steps li {
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--muted);
+  }
+  .steps strong {
+    color: var(--moon);
+    font-size: 1.25rem;
+  }
+  .steps .note {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line-dashed);
+    font-size: 0.9375rem;
+  }
+  .num {
+    font-size: 2.75rem;
+    color: var(--lantern);
+  }
+  .port-links {
+    margin: 40px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    font-weight: 600;
+  }
+  .port-links a {
+    color: var(--lantern);
+  }
+  .port-links a:hover {
+    text-decoration: underline;
+  }
+
   /* No artwork yet: don't reserve the image's height. */
   .banner.plain {
     min-height: 0;
@@ -375,9 +555,9 @@ const playNow = playable
     justify-content: space-between;
     gap: 8px 24px;
   }
-  .dl-head h2 {
+  .dl-head h3 {
     margin: 0;
-    font-size: 2.25rem;
+    font-size: 1.875rem;
   }
   .dl-head a {
     color: var(--lantern);

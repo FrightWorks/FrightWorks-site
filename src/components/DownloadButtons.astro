@@ -1,0 +1,274 @@
+---
+// The main download buttons of a playable game: Windows (installer, with the portable zip as the slanted
+// right third), Linux (AppImage, with the tarball) and the RecompLauncher badge. Each appears only if the
+// game has it. The full list of files, with names and sizes, is the game page's "All downloads" box.
+import DownloadIcon from './DownloadIcon.astro';
+import type { GameDownloads } from '../lib/downloads';
+import { formatSize } from '../lib/releases';
+
+interface Props {
+  dl: GameDownloads;
+}
+const { dl } = Astro.props;
+
+// Second line on each button: "v1.1.3 · Installer · 664 MB". Parts the build couldn't fetch are left out.
+const subline = (...parts: (string | number | undefined)[]) =>
+  parts
+    .filter((p) => p !== undefined)
+    .map((p) => (typeof p === 'number' ? formatSize(p) : p))
+    .join(' · ');
+---
+
+<div class="actions">
+  {
+    dl.windows && dl.zip && (
+      <div class="split" role="group" aria-label="Download for Windows">
+        <a class="split-main" href={dl.windows.url}>
+          <DownloadIcon />
+          <span class="btn-text">
+            <span>
+              <span class="wide">Download for </span>Windows
+            </span>
+            <small>
+              {dl.release && <span class="wide">{dl.release.tag} · </span>}
+              {subline('Installer', dl.windows.size)}
+            </small>
+          </span>
+        </a>
+        <a class="split-alt" href={dl.zip.url} aria-label={subline('Portable zip', dl.zip.size)}>
+          <span class="btn-text">
+            <span>Zip</span>
+            <small>
+              {dl.zip.size ? (
+                <>
+                  <span class="wide">Portable · </span>
+                  {formatSize(dl.zip.size)}
+                </>
+              ) : (
+                'Portable'
+              )}
+            </small>
+          </span>
+        </a>
+      </div>
+    )
+  }
+  {
+    dl.windows && !dl.zip && (
+      <a class="btn btn--primary" href={dl.windows.url}>
+        <DownloadIcon /> Download for Windows
+      </a>
+    )
+  }
+  {
+    dl.linux && dl.tarball && (
+      <div class="split split--linux" role="group" aria-label="Download for Linux">
+        <a class="split-main" href={dl.linux.url}>
+          <DownloadIcon />
+          <span class="btn-text">
+            <span>Linux AppImage</span>
+            <small>{subline('Beta', dl.linux.size)}</small>
+          </span>
+        </a>
+        <a class="split-alt" href={dl.tarball.url} aria-label={subline('Portable tarball', dl.tarball.size)}>
+          <span class="btn-text">
+            <span>Tarball</span>
+            <small>
+              {dl.tarball.size ? (
+                <>
+                  <span class="wide">Portable · </span>
+                  {formatSize(dl.tarball.size)}
+                </>
+              ) : (
+                'Portable'
+              )}
+            </small>
+          </span>
+        </a>
+      </div>
+    )
+  }
+  {
+    dl.linux && !dl.tarball && (
+      <a class="btn btn--alt" href={dl.linux.url}>
+        <DownloadIcon />
+        <span class="btn-text">
+          <span>Linux AppImage</span>
+          <small>{subline('Beta', dl.linux.size)}</small>
+        </span>
+      </a>
+    )
+  }
+  {
+    !dl.windows && !dl.linux && (
+      <a class="btn btn--primary" href={dl.releasesUrl}>
+        <DownloadIcon /> Latest release on GitHub
+      </a>
+    )
+  }
+  {
+    dl.recompLauncher && (
+      <a class="rl" href={dl.recompLauncher}>
+        <img src="/badges/recomplauncher-dark.svg" alt="Get it on RecompLauncher" width="313" height="56" />
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .btn-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .btn-text small {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+
+  /* Windows split button: installer on the left two-thirds, portable zip on the right third. The halves
+     are cut on a slant; the gap between them shows the container's darker amber as a diagonal divider. */
+  .split {
+    --slant: 18px;
+    --cut: 3px;
+    display: inline-grid;
+    grid-template-columns: 2fr 1fr;
+    border-radius: 14px;
+    background: var(--lantern-shadow);
+    box-shadow: 0 6px 0 var(--lantern-shadow);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .split:has(a:hover) {
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 var(--lantern-shadow);
+  }
+  .split:has(a:focus-visible) {
+    outline: 3px solid var(--moon);
+    outline-offset: 3px;
+  }
+  .split a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding-block: 12px;
+    color: var(--lantern-ink);
+    font-weight: 700;
+    font-size: 1.125rem;
+    transition: background 0.15s ease;
+  }
+  /* The clip-path would cut off a normal focus ring, so the group gets the ring (above) and the
+     focused half is marked by underlining its label. */
+  .split a:focus-visible {
+    outline: none;
+  }
+  .split a:focus-visible .btn-text > span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .split-main {
+    padding-left: 26px;
+    padding-right: calc(22px + var(--slant));
+    background: var(--lantern);
+    border-radius: 14px 0 0 14px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  }
+  .split-main:hover {
+    background: var(--lantern-hover);
+  }
+  .split-alt {
+    margin-left: calc(var(--cut) - var(--slant));
+    padding-left: calc(var(--slant) + 14px);
+    padding-right: 22px;
+    background: var(--lantern-deep);
+    border-radius: 0 14px 14px 0;
+    clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .split-alt:hover {
+    background: var(--lantern-deep-hover);
+  }
+  .split :global(svg) {
+    flex: none;
+  }
+  /* Linux: the same split in the ghost-green outline style of .btn--alt. Solid colours (the translucent
+     .btn--alt fills over --night), so the container's lighter green shows only in the gap and the 2px rim. */
+  .split--linux {
+    padding: 2px;
+    background: #5b8678;
+    box-shadow: none;
+  }
+  .split--linux:has(a:hover) {
+    box-shadow: none;
+  }
+  .split--linux a {
+    color: var(--ghost);
+  }
+  .split--linux a:hover {
+    color: var(--moon);
+  }
+  .split--linux .split-main {
+    background: #243240;
+    border-radius: 12px 0 0 12px;
+  }
+  .split--linux .split-main:hover {
+    background: #32484e;
+  }
+  .split--linux .split-alt {
+    background: #1b2537;
+    border-radius: 0 12px 12px 0;
+  }
+  .split--linux .split-alt:hover {
+    background: #293b46;
+  }
+  /* Phones: fill the row, shorten the labels (the page already shows the version), and let them wrap
+     rather than overflow on the narrowest screens. */
+  @media (max-width: 520px) {
+    .split {
+      --slant: 14px;
+      display: grid;
+      width: 100%;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+    .split a {
+      gap: 8px;
+      font-size: 1rem;
+    }
+    .split-main {
+      padding-left: 16px;
+      padding-right: calc(14px + var(--slant));
+    }
+    .split-alt {
+      padding-left: calc(var(--slant) + 10px);
+      padding-right: 14px;
+    }
+    .split .wide {
+      display: none;
+    }
+  }
+  /* RecompLauncher's own badge, self-hosted (the CSP only allows our own images). Kept at its native 56px,
+     a little shorter than the buttons, so all three fit on one row on a laptop screen. */
+  .rl {
+    display: block;
+    align-self: center;
+    border-radius: 12px;
+  }
+  .rl img {
+    display: block;
+    height: 56px;
+    width: auto;
+  }
+  .rl:hover img {
+    filter: brightness(1.15);
+  }
+  .rl:focus-visible {
+    outline: 3px solid var(--moon);
+    outline-offset: 3px;
+  }
+</style>
