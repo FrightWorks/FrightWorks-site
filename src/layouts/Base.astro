@@ -40,7 +40,11 @@ const ogImage = shareImage ? new URL(shareImage, Astro.site).href : undefined;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {/* The .ico is for browsers that can't show an SVG icon; phones use the touch icon and the manifest's. */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#0d1029" />
     <meta property="og:type" content="website" />
