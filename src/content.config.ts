@@ -76,4 +76,14 @@ const games = defineCollection({
   },
 });
 
-export const collections = { games };
+// A game's player's guide: src/content/guides/<slug>.md, same file name as the game. It becomes
+// /games/<slug>/guide/, and the game's page links to each of its "## " sections.
+const guides = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
+  schema: z.object({
+    // Line under the guide's title, and under "Player's guide" on the game's page.
+    summary: z.string().optional(),
+  }),
+});
+
+export const collections = { games, guides };
