@@ -17,8 +17,15 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
   come from each game's `hero` and `screenshots` in turn, the main button goes to the playable game with the lowest
   `order`, playable games get a wide card (`FeatureCard.astro`) and the others the dashed `GameCard.astro`.
 - `src/pages/games/[slug].astro`: one template for every game page. A section shows only when the game's file has data
-  for it (`downloads`, `highlights`, `steps`, `screenshots`). Game-specific text belongs in the game's file, not in
-  the template. Other pages and released games link to `/games/<slug>/` and its `#download` anchor: keep both.
+  for it (`downloads`, `highlights`, `steps`, `showcase`, `screenshots`). Game-specific text belongs in the game's
+  file, not in the template. Other pages and released games link to `/games/<slug>/` and its `#download` anchor: keep
+  both.
+- `src/components/Showcase.astro`: "What the port changes" on a game page, drawn from the game's `showcase` list: a
+  before and after slider or side-by-side pair (`compare`), one view with a button per picture (`switch`), small
+  pictures in a row (`row`). Pictures live in `src/assets/showcase/<slug>/`. The two pictures of a slider and all
+  pictures of a switch must be the same size and the same view. Show only what the game's latest release does, and
+  say so in the block's `note` when a picture isn't what it may be taken for (the no100f "original" side is the port
+  at the original settings, not a GameCube capture).
 - `src/lib/releases.ts`: fetches each game's latest GitHub release at build time (uses `GITHUB_TOKEN` if set). Never
   call the GitHub API from the browser. If the API fails the build still succeeds and pages fall back to
   `/releases/latest` links.

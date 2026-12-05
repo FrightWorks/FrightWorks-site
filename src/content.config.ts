@@ -6,8 +6,12 @@ import { z } from 'astro/zod';
 // (/games/<slug>/). Add a file here to add a game to the home page and the site.
 const games = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/games' }),
-  schema: ({ image }) =>
-    z.object({
+  schema: ({ image }) => {
+    // A picture in a showcase block. `label` is shown on or under it; `alt` describes it when the label doesn't.
+    const picture = z.object({ src: image(), label: z.string(), alt: z.string().optional() });
+    // What every showcase block has: a heading, a line or two of text, and a smaller note under the pictures.
+    const block = { title: z.string(), text: z.string().optional(), note: z.string().optional() };
+    return z.object({
       title: z.string(),
       // playable: released; in-development: being worked on ("Coming soon"); planned: announced, not started.
       status: z.enum(['playable', 'in-development', 'planned']),
@@ -32,6 +36,26 @@ const games = defineCollection({
       highlights: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
       // "Getting started" cards on the game's page, in order. Plain text; `note` is a smaller line under it.
       steps: z.array(z.object({ title: z.string(), text: z.string(), note: z.string().optional() })).default([]),
+      // "What the port changes" on the game's page: blocks shown in this order (src/components/Showcase.astro).
+      //   compare: two pictures of one view. `slider` lays them over each other with a handle to drag, so
+      //            both must be the same size and line up; `side` puts them next to each other.
+      //   switch:  one view with a button per picture, e.g. an effect off and on. Same size, same view.
+      //   row:     small pictures in a row, each with its label.
+      showcase: z
+        .array(
+          z.discriminatedUnion('type', [
+            z.object({
+              type: z.literal('compare'),
+              ...block,
+              layout: z.enum(['slider', 'side']).default('slider'),
+              before: picture,
+              after: picture,
+            }),
+            z.object({ type: z.literal('switch'), ...block, options: z.array(picture).min(2).max(6) }),
+            z.object({ type: z.literal('row'), ...block, items: z.array(picture).min(1) }),
+          ]),
+        )
+        .default([]),
       screenshots: z.array(z.object({ src: image(), caption: z.string() })).default([]),
       // Line under the screenshots heading, e.g. how current a work-in-progress gallery is.
       screenshotsNote: z.string().optional(),
@@ -48,7 +72,8 @@ const games = defineCollection({
         })
         .optional(),
       requirements: z.string().optional(),
-    }),
+    });
+  },
 });
 
 export const collections = { games };

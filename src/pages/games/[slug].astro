@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import DownloadButtons from '../../components/DownloadButtons.astro';
 import DownloadIcon from '../../components/DownloadIcon.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
+import Showcase from '../../components/Showcase.astro';
 import { getDownloads } from '../../lib/downloads';
 import { DISCORD_URL } from '../../lib/links';
 import { formatDate, formatSize } from '../../lib/releases';
@@ -20,7 +21,7 @@ interface Props {
 }
 
 const { game } = Astro.props;
-const { title, status, original, summary, intro, hero, heroAlt, cover, coverAlt, boxart, highlights, steps, screenshots, screenshotsNote, requirements, repo } =
+const { title, status, original, summary, intro, hero, heroAlt, cover, coverAlt, boxart, highlights, steps, showcase, screenshots, screenshotsNote, requirements, repo } =
   game.data;
 const playable = status === 'playable';
 const { Content, headings } = await render(game);
@@ -101,6 +102,15 @@ const playNow = playable
             </li>
           ))}
         </ul>
+      </section>
+    )
+  }
+
+  {
+    showcase.length > 0 && (
+      <section class="wrap shots-wrap changes" id="showcase">
+        <h2 class="display section-title">What the port changes</h2>
+        <Showcase blocks={showcase} />
       </section>
     )
   }
@@ -743,5 +753,10 @@ const playNow = playable
     display: flex;
     flex-direction: column;
     gap: 28px;
+  }
+  /* The showcase's last block is tall: a little more room before the next heading. */
+  .changes {
+    padding-bottom: 16px;
+    scroll-margin-top: 8px;
   }
 </style>
