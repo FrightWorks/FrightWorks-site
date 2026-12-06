@@ -16,6 +16,9 @@ npm run build    # static site in dist/
 1. Put screenshots in `src/assets/screenshots/<slug>/`.
 2. Add `src/content/games/<slug>.md` (see `no100f.md` for every field). It appears on the home page and at
    `/games/<slug>/`.
+3. Optional, once there is something to show: `showcase` blocks in the game's file for "What the port changes"
+   (pictures in `src/assets/showcase/<slug>/`), and `src/content/guides/<slug>.md` for a player's guide at
+   `/games/<slug>/guide/`.
 
 Download links and the version number come from the game repo's latest GitHub release when the site builds. The site
 rebuilds every 3 hours, on every push, and when a game repo sends a `release-published` repository dispatch.

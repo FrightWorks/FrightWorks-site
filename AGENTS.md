@@ -73,11 +73,15 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
   `/credits/`. Files live in `src/assets/boxart/` and `src/assets/title-screens/`.
 - Keep the Warner Bros. / THQ / Heavy Iron disclaimer in the footer.
 - Facts about a game (features, requirements, file paths) come from that game's repo README; don't invent them.
-- The no100f README was cut down on 2026-11-24 (FrightWorks/FrightWorks-no100f#214): it keeps the intro, features,
-  getting started and keys, and the details moved to that repo's `docs/`: `playing.md` (installing, updates, file
-  locations, moving from an earlier version, keys, controllers, Linux, developer tools), `disc.md` (which disc version,
+- The no100f README is a quick start (rewritten 2026-12-05, FrightWorks/FrightWorks-no100f#271): what you need, the
+  downloads, the first run and the keys, one feature list, a help table and the credits. It has one screenshot and
+  sends readers here for the rest, so the showcase (comparisons, effects, more screenshots) lives on this site and
+  not there. This site links to its `#features` section. The details are in that repo's `docs/`: `playing.md`
+  (installing, updates, file locations, moving from an earlier version, keys, controllers, Linux, developer tools),
+  `disc.md` (which disc version,
   formats, checksums), `ps2-xbox-extras.md` (cutscenes, textures and sound from the player's own PS2 or Xbox disc) and
-  `building.md`. Take no100f facts from the README plus those pages.
+  `building.md`. Take no100f facts from the README plus those pages. That repo's `.agents/REPO.md` (Docs) asks a PR
+  that changes one of those facts to say so: bring the same change here.
 - Run `npm run build` before committing; it must finish without errors. It ends with `scripts/check-dist.mjs`, which
   fails the build if a file that something outside this repo loads by exact URL (the Discord pictures, the game,
   guide, bot and stats pages, `warm.txt`) is missing from `dist/`. Add to its list when a new outside link appears.
