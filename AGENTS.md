@@ -14,8 +14,8 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
 - `src/content/games/*.md`: one file per game; the file name is the URL slug (`/games/<slug>/`). The schema is in
   `src/content.config.ts`. Adding a game = adding a file plus its screenshots under `src/assets/screenshots/<slug>/`.
 - `src/pages/index.astro`: the landing page for every port. Nothing on it is written for one game: the hero pictures
-  come from each game's `hero` and `screenshots` in turn, the main button goes to the playable game with the lowest
-  `order`, playable games get a wide card (`FeatureCard.astro`) and the others the dashed `GameCard.astro`.
+  come from each game's `hero` and `screenshots` in turn, the main button downloads the FrightWorks Launcher's Windows
+  installer (names in `src/lib/links.ts`; the Linux tarball is the link under it), playable games get a wide card (`FeatureCard.astro`) and the others the dashed `GameCard.astro`.
 - `src/pages/games/[slug].astro`: one template for every game page. A section shows only when the game's file has data
   for it (`downloads`, `highlights`, `steps`, `showcase`, `screenshots`). Game-specific text belongs in the game's
   file, not in the template. Other pages and released games link to `/games/<slug>/` and its `#download` anchor: keep
