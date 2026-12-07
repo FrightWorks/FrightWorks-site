@@ -9,8 +9,8 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import GameCard from '../components/GameCard.astro';
 import FeatureCard from '../components/FeatureCard.astro';
-import { DISCORD_URL, LAUNCHER_REPO, LAUNCHER_WINDOWS_SETUP, LAUNCHER_LINUX_TARBALL } from '../lib/links';
-import { getLatestRelease, latestDownloadUrl, latestReleaseUrl } from '../lib/releases';
+import { DISCORD_URL, LAUNCHER_REPO, LAUNCHER_WINDOWS_SETUP, LAUNCHER_LINUX_APPIMAGE } from '../lib/links';
+import { getLatestRelease, latestDownloadUrl } from '../lib/releases';
 
 const games = (await getCollection('games')).sort((a, b) => a.data.order - b.data.order);
 const playable = games.filter((g) => g.data.status === 'playable');
@@ -31,11 +31,9 @@ for (let i = 0; panels.length < 4 && pools.some((p) => p.length > i); i++) {
   for (const p of pools) if (p[i] && panels.length < 4) panels.push(p[i]);
 }
 
-// Main button: the launcher's Windows installer, a stably named file, so the link needs no rebuild.
-// The Linux tarball has the version in its name: without the GitHub API the link goes to the release page.
+// Main button: the launcher's Windows installer; under it, its Linux AppImage. Both are stably named files, so
+// the links need no rebuild. The release is fetched only for the version shown on the button.
 const launcher = await getLatestRelease(LAUNCHER_REPO);
-const launcherLinux =
-  launcher?.assets.find((a) => LAUNCHER_LINUX_TARBALL.test(a.name))?.url ?? latestReleaseUrl(LAUNCHER_REPO);
 // Badge: the newest release of any game.
 const releases = (
   await Promise.all(
@@ -98,7 +96,8 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Fr
         <a class="btn btn--ghost" href="#games">See all games</a>
       </div>
       <p class="alt">
-        One launcher installs and updates every game. On Linux, get the <a href={launcherLinux}>portable .tar.gz</a>.
+        One launcher installs and updates every game. On Linux, get the{' '}
+        <a href={latestDownloadUrl(LAUNCHER_REPO, LAUNCHER_LINUX_APPIMAGE)}>AppImage</a>.
       </p>
       <p class="req">
         You need your own disc image for each game. <strong>No game data is included.</strong>
