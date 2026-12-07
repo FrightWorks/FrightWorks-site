@@ -8,7 +8,7 @@ heroAlt: The aquarium level in the Unmasked port, in widescreen
 cover: ../../assets/title-screens/unmasked.png
 coverAlt: Title screen of the original Scooby-Doo! Unmasked
 boxart: ../../assets/boxart/unmasked.png
-summary: The 2005 GameCube game, recompiled for Windows. Up next after Night of 100 Frights.
+summary: The 2005 GameCube game, recompiled for Windows and Linux. Up next after Night of 100 Frights.
 order: 2
 screenshotsNote: "Work in progress: screenshots from the port as of October 2026, in widescreen."
 screenshots:
