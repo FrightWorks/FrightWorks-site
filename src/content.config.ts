@@ -89,4 +89,73 @@ const guides = defineCollection({
   }),
 });
 
-export const collections = { games, guides };
+// The settings menus a guide rebuilds, to click through (src/components/SettingsMenu.astro): one YAML file per menu
+// in src/content/menus/. <slug>.yaml is that game's own menu (no100f: F10); launcher.yaml is the FrightWorks
+// Launcher's, shown on the guide of every game that has a menu file. Everything in them is the menu's own wording:
+// take it from the game's (or the launcher's) source at its latest release, and put that release in `version`.
+const menus = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/menus' }),
+  schema: () => {
+    const row = z.object({
+      label: z.string(),
+      //   choice: one of `choices`, starting on `default` (a choice's label)
+      //   toggle: a switch, starting `on` or off
+      //   slider: a bar from `min` to `max` in steps of `step`, starting at `start`, shown with `unit` after it
+      //   action: opens or does something; `value` is the text on its right (a button's name, a key)
+      //   info:   a name and a value that can't be picked
+      kind: z.enum(['choice', 'toggle', 'slider', 'action', 'info']),
+      // What the menu says about the row. A blank line starts a new paragraph.
+      help: z.string().optional(),
+      choices: z.array(z.object({ label: z.string(), note: z.string().optional() })).optional(),
+      default: z.string().optional(),
+      on: z.boolean().optional(),
+      min: z.number().optional(),
+      max: z.number().optional(),
+      step: z.number().optional(),
+      start: z.number().optional(),
+      unit: z.string().optional(),
+      value: z.string().optional(),
+      // Read when the game starts: the menu marks a changed one "Restart".
+      restart: z.boolean().default(false),
+      // A small label after the name, for a row only some players have ("Windows").
+      only: z.string().optional(),
+      // launcher.yaml: the row (or section) shows only for a game whose own file lists this in `features`.
+      feature: z.string().optional(),
+    });
+    const section = <T extends z.ZodTypeAny>(rows: T) =>
+      z.object({
+        title: z.string().optional(),
+        // Dim text under the title.
+        note: z.string().optional(),
+        feature: z.string().optional(),
+        rows: z.array(rows).default([]),
+      });
+    // A row can open a page of its own (F10's rows with an arrow), one level deep.
+    const topRow = row.extend({
+      page: z.object({ title: z.string(), sections: z.array(section(row)).min(1) }).optional(),
+    });
+    return z.object({
+      // The heading over the menu, and how to open the real one.
+      title: z.string(),
+      where: z.string(),
+      // The release the menu was written from, as its tag ("v1.3.0").
+      version: z.string(),
+      // A game's file: the launcher features its launcher-game/game.json has (plus "discord", "achievements" and
+      // "texturePacks" when it has those), which decide the rows of launcher.yaml shown on its guide.
+      features: z.array(z.string()).default([]),
+      // The menus it has: one for F10, several for the launcher (Settings, Mods, Extras, Launcher). `hint` is the
+      // line under a menu's name on the launcher's main screen.
+      screens: z
+        .array(
+          z.object({
+            name: z.string(),
+            hint: z.string().optional(),
+            pages: z.array(z.object({ name: z.string(), sections: z.array(section(topRow)).min(1) })).min(1),
+          }),
+        )
+        .min(1),
+    });
+  },
+});
+
+export const collections = { games, guides, menus };

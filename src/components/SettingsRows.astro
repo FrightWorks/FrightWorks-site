@@ -1,0 +1,173 @@
+---
+// The sections and rows of one page of a rebuilt settings menu (SettingsMenu.astro, which has the styles and the
+// script). Each row is followed by its explanation, so the page reads as a plain list without JavaScript.
+export interface RowView {
+  label: string;
+  kind: 'choice' | 'toggle' | 'slider' | 'action' | 'info';
+  help?: string;
+  choices?: { label: string; note?: string }[];
+  default?: string;
+  on?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+  start?: number;
+  unit?: string;
+  value?: string;
+  restart?: boolean;
+  only?: string;
+  // The row opens a page of its own: that page's key and title.
+  opens?: string;
+  opensTitle?: string;
+}
+export interface SectionView {
+  title?: string;
+  note?: string;
+  rows: RowView[];
+}
+
+interface Props {
+  sections: SectionView[];
+  // Starts every id on the page, so two menus on one page never share one.
+  prefix: string;
+  // The menu's name, for the errors below.
+  menu: string;
+}
+
+const { sections, prefix, menu } = Astro.props;
+
+const paragraphs = (text?: string) =>
+  (text ?? '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+// Where a choice row starts. A default that is none of the choices is a mistake in the menu's file.
+const startOf = (row: RowView) => {
+  const index = (row.choices ?? []).findIndex((c) => c.label === row.default);
+  if (index < 0) throw new Error(`src/content/menus/${menu}.yaml: "${row.label}" has no choice named "${row.default}"`);
+  return index;
+};
+const unit = (row: RowView) => row.unit ?? '';
+---
+
+{
+  sections.map((section, s) => (
+    <div class="sm-section">
+      {section.title && <p class="sm-section-title">{section.title}</p>}
+      {section.note && <p class="sm-note">{section.note}</p>}
+      {section.rows.map((row, r) => {
+        if (row.kind === 'info') {
+          return (
+            <p class="sm-info">
+              <span>{row.label}</span>
+              <span>{row.value}</span>
+            </p>
+          );
+        }
+        const detail = `${prefix}-${s}-${r}`;
+        const start = row.kind === 'choice' ? startOf(row) : 0;
+        return (
+          <div class="sm-item" data-kind={row.kind} data-restart={row.restart ? '' : undefined} data-sub-key={row.opens}>
+            <div class="sm-row">
+              <button type="button" class="sm-pick" aria-controls={detail}>
+                <span class="sm-name">{row.label}</span>
+                {row.only && <span class="sm-only">{row.only}</span>}
+                {row.restart && (
+                  <span class="sm-tag" hidden>
+                    Restart
+                  </span>
+                )}
+              </button>
+              <div class="sm-val">
+                {row.kind === 'choice' && (
+                  <>
+                    <button type="button" class="sm-step" data-step="-1" aria-label={`${row.label}: the value before`}>
+                      ‹
+                    </button>
+                    <span class="sm-cur" data-index={start} data-start={start}>
+                      {row.choices![start].label}
+                    </span>
+                    <button type="button" class="sm-step" data-step="1" aria-label={`${row.label}: the next value`}>
+                      ›
+                    </button>
+                  </>
+                )}
+                {row.kind === 'toggle' && (
+                  <>
+                    <span class="sm-state">{row.on ? 'On' : 'Off'}</span>
+                    <button
+                      type="button"
+                      class="sm-switch"
+                      role="switch"
+                      aria-checked={row.on ? 'true' : 'false'}
+                      data-start={row.on ? 'true' : 'false'}
+                      aria-label={row.label}
+                    />
+                  </>
+                )}
+                {row.kind === 'slider' && (
+                  <>
+                    <input
+                      type="range"
+                      min={row.min}
+                      max={row.max}
+                      step={row.step}
+                      value={row.start}
+                      data-start={row.start}
+                      data-unit={unit(row)}
+                      aria-label={row.label}
+                    />
+                    <output>
+                      {row.start}
+                      {unit(row)}
+                    </output>
+                  </>
+                )}
+                {row.kind === 'action' && row.value && <span class="sm-chip">{row.value}</span>}
+                {row.opens && (
+                  <span class="sm-arrow" aria-hidden="true">
+                    ›
+                  </span>
+                )}
+              </div>
+            </div>
+            <div class="sm-detail" id={detail}>
+              <p class="sm-detail-title">{row.label}</p>
+              {paragraphs(row.help).map((p) => (
+                <p>{p}</p>
+              ))}
+              {row.kind === 'choice' && (
+                <ul class="sm-choices">
+                  {row.choices!.map((c, i) => (
+                    <li class:list={{ 'is-current': i === start }}>
+                      <span class="sm-choice-name">{c.label}</span>
+                      {i === start && <span class="sm-default">Default</span>}
+                      {c.note && <span class="sm-choice-note">{c.note}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {row.kind === 'toggle' && <p class="sm-meta">Starts {row.on ? 'on' : 'off'}.</p>}
+              {row.kind === 'slider' && (
+                <p class="sm-meta">
+                  From {row.min}
+                  {unit(row)} to {row.max}
+                  {unit(row)}. Starts at {row.start}
+                  {unit(row)}.
+                </p>
+              )}
+              {row.restart && <p class="sm-meta sm-meta-restart">A change here takes effect when the game restarts.</p>}
+              {row.only && <p class="sm-meta">{row.only} only.</p>}
+              {row.opens && (
+                <button type="button" class="sm-open" data-opens={row.opens}>
+                  Open {row.opensTitle} ›
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  ))
+}

@@ -1,0 +1,423 @@
+# The FrightWorks Launcher's menus, as a game's guide shows them. Written from the launcher's source at v2.1.1
+# (FrightWorks/FrightWorks-launcher: MainWindow.cs for Settings, Mods and Extras, MainWindow.Games.cs for the main
+# screen's tiles and the launcher's own Settings). The rows, their order and their help text are the launcher's own.
+# `feature` rows show only for a game whose own menu file lists that feature (docs/game-profile.md in the launcher's
+# repo says what each one turns on).
+# Written with Night of 100 Frights in mind, the only game the launcher manages so far: the Mods note names patch.json
+# (feature modPatches), so check it for a game without that feature.
+title: "In the FrightWorks Launcher"
+where: "Pick the game on the launcher's main screen, then Settings, Mods or Extras. The launcher's own settings are under Launcher, at the foot of the list of games."
+version: v2.1.1
+screens:
+  - name: Settings
+    hint: "Display, graphics, controls"
+    pages:
+      - name: Display
+        sections:
+          - title: Screen
+            rows:
+              - label: Window
+                kind: choice
+                help: "How the game opens: borderless fullscreen, in a window, or exclusive fullscreen. F11 switches in the game."
+                default: Borderless fullscreen
+                choices:
+                  - label: Borderless fullscreen
+                  - label: Window
+                  - label: Exclusive fullscreen
+              - label: Fullscreen monitor
+                kind: choice
+                only: Windows
+                help: "The monitor the game goes fullscreen on. Also used when F11 goes fullscreen."
+                default: "Automatic (where the game window is)"
+                choices:
+                  - label: "Automatic (where the game window is)"
+                  - label: A connected monitor
+                    note: "Every monitor that is connected is listed by its name."
+              - label: Resolution
+                kind: choice
+                help: "How sharply the game is drawn: higher is sharper, and harder on the graphics card. Auto matches the window or screen."
+                default: "2.25x (1080p)"
+                choices:
+                  - label: "Auto (screen size)"
+                  - label: "0.5x (240p)"
+                  - label: "0.75x (360p)"
+                  - label: "1x (480p)"
+                  - label: "1.5x (720p)"
+                  - label: "2x (960p)"
+                  - label: "2.25x (1080p)"
+                  - label: "3x (1440p)"
+                  - label: "4x (1920p)"
+                  - label: "4.5x (4K)"
+                  - label: "6x (2880p)"
+                    note: "Not listed while frame interpolation is on."
+                  - label: "8x (3840p)"
+                    note: "Not listed while frame interpolation is on."
+              - label: Picture shape
+                kind: choice
+                help: "The shape of the picture: the original 4:3, widescreen 16:9, the whole screen, or cinematic 2.39:1."
+                default: Fill the screen
+                choices:
+                  - label: "Original 4:3"
+                  - label: "Widescreen 16:9"
+                  - label: Fill the screen
+                  - label: "Cinematic 2.39:1"
+              - label: Frame rate
+                kind: choice
+                help: "30 fps is the game's original speed; 60 fps is smoother. Frame interpolation (Graphics) needs 60 fps."
+                default: "30 fps (original)"
+                choices:
+                  - label: "30 fps (original)"
+                  - label: "60 fps"
+              - label: HDR
+                kind: action
+                value: Adjust
+                help: |-
+                  Brightness on an HDR screen: opens the HDR adjustment.
+
+                  There HDR is switched on for the next game start, and Paper white (the normal picture's brightness) and Peak highlights are set. Windows' own settings are never changed.
+          - title: Startup
+            note: "Changes save at once and apply the next time the game starts. In the game, F10 has these settings and more."
+            rows:
+              - label: Intro movies
+                kind: choice
+                help: "Whether the intro movies play when the game starts."
+                default: Play them
+                choices:
+                  - label: Play them
+                  - label: Skip them
+      - name: Graphics
+        sections:
+          - title: Picture
+            rows:
+              - label: HD textures
+                kind: choice
+                help: "Sharper textures from a texture pack (Extras > Textures)."
+                default: "On"
+                choices:
+                  - label: "On"
+                  - label: "Off (original textures)"
+              - label: Anti-aliasing
+                kind: choice
+                help: "Smooths jagged edges."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: 2x MSAA
+                  - label: 4x MSAA
+                  - label: 8x MSAA
+          - title: Experimental
+            note: "These can show visual glitches."
+            rows:
+              - label: Frame interpolation
+                kind: choice
+                help: "Extra in-between frames. Needs 60 fps; caps the resolution at 4x."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: 120 FPS
+                  - label: 180 FPS
+              - label: Motion blur
+                kind: choice
+                help: "Blurs fast movement."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: Extra low
+                  - label: Low
+                  - label: Medium
+                  - label: High
+                  - label: Extra high
+              - label: Ink outlines
+                kind: choice
+                help: "Cartoon outlines around characters and things."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: Thin
+                  - label: Bold
+              - label: Ambient occlusion
+                kind: choice
+                help: "Soft shade in corners and creases."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: Low
+                  - label: Medium
+              - label: Bloom
+                kind: choice
+                help: "A glow around lamps, fire and sparkles."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: Low
+                  - label: Medium
+                  - label: High
+      - name: Controls
+        sections:
+          - title: Controller
+            note: "The first line says which controller is connected, or that none is."
+            rows:
+              - label: Layout
+                kind: choice
+                feature: xboxLayout
+                help: "Which version's controls the game uses. Original Xbox uses the buttons of the game's Xbox version."
+                default: GameCube
+                choices:
+                  - label: GameCube
+                  - label: Original Xbox
+                    note: "The buttons of the game's Xbox version."
+              - label: Match my controller
+                kind: toggle
+                feature: xboxLayout
+                on: true
+                help: "Picks the layout for an Xbox or GameCube controller until you choose one yourself."
+          - title: Gamepad buttons
+            note: "F10 > Controls > Gamepad buttons edits the same mapping. One row for each of the game's buttons, showing the controller button it is on."
+            rows:
+              - label: Each button
+                kind: action
+                value: Its controller button
+                help: "The controller button that works as that button of the game. By position: South is A on Xbox, Cross on PlayStation, B on Nintendo."
+              - label: Restore defaults
+                kind: action
+                value: Restore
+                help: "Puts every button back to the GameCube default."
+          - title: Keyboard
+            note: "In the game: F10 settings · F11 fullscreen · F2 screenshot · F1 project page"
+            rows:
+              - label: Move
+                kind: info
+                value: W A S D
+              - label: "Camera (C-stick)"
+                kind: info
+                value: Arrow keys
+              - label: "A (jump)"
+                kind: info
+                value: Space
+              - label: B
+                kind: info
+                value: Left Shift
+              - label: X / Y
+                kind: info
+                value: R / F
+              - label: Z
+                kind: info
+                value: C
+              - label: L / R
+                kind: info
+                value: Q / E
+              - label: "Start (pause)"
+                kind: info
+                value: Enter
+              - label: D-pad
+                kind: info
+                value: I J K L
+
+  - name: Mods
+    hint: "Add mods, switch them on and off"
+    pages:
+      - name: Mods
+        sections:
+          - title: Add mods
+            rows:
+              - label: "Add a mod (zip)"
+                kind: action
+                value: Choose
+                help: "Choose a mod's zip file to add it."
+              - label: Open the mods folder
+                kind: action
+                value: Open
+                help: "Opens the mods folder. The row shows where it is."
+              - label: Refresh
+                kind: action
+                value: Refresh
+                help: "Looks at the mods folder again."
+          - title: Installed mods
+            note: "No mods yet. Add one from a zip, or put its folder in the mods folder. A mod is a folder with files (replaces game files), textures or a patch.json (adds to levels from your disc). When two mods change the same file, the later name wins."
+            rows:
+              - label: Each mod you have
+                kind: toggle
+                on: true
+                help: "Switch a mod off to leave it out without removing it."
+
+  - name: Extras
+    hint: "Disc, textures and more"
+    pages:
+      - name: Discs
+        sections:
+          - title: GameCube disc
+            note: "The first line says which disc is set up, or that none is yet."
+            rows:
+              - label: Choose disc image
+                kind: action
+                value: Choose
+                help: "Your own disc image of the game. The game files are copied once; the image isn't needed afterwards."
+          - title: PS2 and Xbox extras
+            feature: discExtras
+            note: "Optional. The first line says what is set up; without the extras the game shows the GameCube's movies."
+            rows:
+              - label: Choose PS2 or Xbox disc image
+                kind: action
+                value: Choose
+                help: "Plays the story scenes in the game itself instead of as movies. An Xbox disc also brings the ending scene, its textures (used where a texture pack has none) and its sound without the GameCube's hiss. About 240 MB from a PS2 disc or 800 MB from an Xbox disc; the image isn't needed afterwards."
+              - label: Remove the extras
+                kind: action
+                value: Remove
+                help: "Removes the cutscenes, textures and sound taken from the PS2 or Xbox disc. The game goes back to the GameCube's movies."
+      - name: Textures
+        sections:
+          - title: Texture packs
+            note: "Higher in the list wins. Each pack you have is a row here: left / right switch it off or on, A picks it up to move it (or drag it by its name with the mouse), and a downloaded pack can be removed."
+            rows:
+              - label: Each pack you have
+                kind: toggle
+                on: true
+                help: |-
+                  On: the game uses it. Off: the game leaves it out.
+
+                  A (or drag it) to move it up or down the list.
+          - title: Downloads
+            feature: texturePacks
+            rows:
+              - label: Each pack the game offers
+                kind: action
+                value: Download
+                help: "What the pack is and who made it, with its size. Download adds it to the list above; it can be removed and downloaded again any time."
+          - title: Your own packs
+            note: "Your texture_replacements folder and mods win over every pack. Settings > HD textures turns them all off except the Xbox textures. To keep this order the launcher numbers the pack folders (10-, 20-, ...). Changes apply at the next game start."
+            rows:
+              - label: Open the texture packs folder
+                kind: action
+                value: Open
+                help: "Put a pack's folder in here (its PNG or DDS textures anywhere inside it) and it joins the list above."
+              - label: Refresh
+                kind: action
+                value: Refresh
+                help: "Looks at the texture packs folder again."
+      - name: Game
+        sections:
+          - title: Holidays
+            feature: holidays
+            rows:
+              - label: Holiday events
+                kind: choice
+                help: "Fireworks and decorations outside Mystic Manor and in the playground, on their real dates, or on the day you pick here."
+                default: "By today's date"
+                choices:
+                  - label: "By today's date"
+                  - label: "Off"
+                  - label: "New Year's Day"
+                  - label: "St. Patrick's Day"
+                  - label: Fourth of July
+                  - label: Halloween
+                  - label: Christmas
+                  - label: Confetti fireworks
+          - title: Discord
+            feature: discord
+            rows:
+              - label: Show in my Discord status
+                kind: toggle
+                on: true
+                help: "With the Discord app running, your status shows the launcher, or the level you're on, your completion and Snacks, with buttons for friends to get the game. Discord's Activity Privacy settings decide who sees it."
+          - title: Developer tools
+            rows:
+              - label: Developer tools
+                kind: toggle
+                on: false
+                help: "The F8 dev menu, F3 video recording and a DEV mark on the screen. From the next game start. Achievements are off while this is on, and saves made with it on can't unlock them."
+              - label: Download ffmpeg
+                kind: action
+                only: Windows
+                value: Download
+                help: "F3 videos need ffmpeg: about 200 MB, the free win64 build from github.com/BtbN/FFmpeg-Builds, checked against its published SHA-256."
+      - name: Folders
+        sections:
+          - title: Open a folder
+            rows:
+              - label: Saves
+                kind: action
+                value: Open
+                help: "Opens the folder with your saves. The row shows where it is."
+              - label: Settings and mods
+                kind: action
+                value: Open
+                help: "Opens the folder with the game's settings, texture packs and mods. The row shows where it is."
+              - label: Screenshots
+                kind: action
+                value: Open
+                help: "Opens the screenshots folder. The row shows where it is."
+              - label: Videos
+                kind: action
+                value: Open
+                help: "Opens the videos folder. The row shows where it is."
+              - label: Game
+                kind: action
+                value: Open
+                help: "Opens the folder the game is installed in. The row shows where it is."
+          - title: Saves
+            note: "The first line says where your saves are."
+            rows:
+              - label: Change the saves folder
+                kind: action
+                value: Choose
+                help: "Keep your saves in another folder. The launcher offers to move the saves already there."
+              - label: Back to the usual folder
+                kind: action
+                value: Move
+                help: "Puts the saves folder back where the game keeps it."
+              - label: Copy from an earlier version
+                kind: action
+                value: Choose
+                help: "Copies the saves, settings and disc from the folder of an earlier copy of the game."
+      - name: About
+        sections:
+          - title: About
+            note: "The game's name and version, and its credits."
+            rows:
+              - label: Project page
+                kind: action
+                value: Open
+                help: "Opens the game's project page in your browser."
+              - label: Updates
+                kind: action
+                value: Back
+                help: "The game's updates are on the main screen, on its Updates tile."
+      - name: Achievements
+        sections:
+          - title: Achievements
+            feature: achievements
+            note: "Achievements are kept locally for this installation, across saves. Nothing unlocks while Developer tools is on, or in a save made with them on. Under this row every achievement is listed by group: select one to see how to unlock it."
+            rows:
+              - label: Reset local achievements
+                kind: action
+                value: Reset
+                help: "Permanently remove this installation's achievement unlocks. Your saves are not changed."
+
+  - name: Launcher
+    hint: "Updates and the window"
+    pages:
+      - name: Settings
+        sections:
+          - title: Updates
+            rows:
+              - label: Look for updates
+                kind: choice
+                help: "Whether the launcher looks for new versions of itself and your games each time it starts."
+                default: When the launcher starts
+                choices:
+                  - label: When the launcher starts
+                  - label: Never
+              - label: Check now
+                kind: action
+                value: Check
+                help: "Looks for a new version of the launcher now."
+          - title: Window
+            rows:
+              - label: Launcher window
+                kind: choice
+                help: "How this launcher shows: borderless fullscreen (the default), in a window, or maximized. Changes at once, and it opens that way next time. F11 also switches fullscreen."
+                default: Borderless fullscreen
+                choices:
+                  - label: Window
+                  - label: Maximized
+                  - label: Borderless fullscreen

@@ -3,6 +3,8 @@
 // file locations and so on). One per file in src/content/guides/, named like the game.
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import SettingsMenu from '../../../components/SettingsMenu.astro';
+import { guideMenus, SETTINGS_SECTION } from '../../../lib/menus';
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides');
@@ -19,8 +21,14 @@ if (!game) throw new Error(`src/content/guides/${guide.id}.md has no game of the
 const { title, status } = game.data;
 const { summary } = guide.data;
 const { Content, headings } = await render(guide);
+// The game's settings menus, rebuilt to click through: a section of their own under the text, at the page's
+// full width (src/content/menus/).
+const menus = await guideMenus(guide.id);
 // "On this page" list beside the text on wide screens; only worth showing for a page with a few sections.
-const toc = headings.filter((h) => h.depth === 2);
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  ...(menus.length > 0 ? [SETTINGS_SECTION] : []),
+];
 const showToc = toc.length >= 3;
 const gameUrl = `/games/${game.id}/`;
 ---
@@ -52,6 +60,22 @@ const gameUrl = `/games/${game.id}/`;
         )
       }
     </div>
+    {
+      menus.length > 0 && (
+        <div class="settings">
+          <h2 class="display" id={SETTINGS_SECTION.slug}>
+            {SETTINGS_SECTION.text}
+          </h2>
+          <p class="lead">
+            The settings menus, rebuilt to click through. Pick a row to read what it does and what each of its values
+            means; the arrows, switches and sliders work as they do in the real menu.
+          </p>
+          {menus.map((m) => (
+            <SettingsMenu menu={m.entry.data} id={m.entry.id} features={m.features} />
+          ))}
+        </div>
+      )
+    }
     <p class="more">
       <a href={gameUrl}>Back to {title}</a>
       {status === 'playable' && <a href={`${gameUrl}#download`}>Download</a>}
@@ -123,6 +147,18 @@ const gameUrl = `/games/${game.id}/`;
   }
   .body {
     padding-block: 16px 80px;
+  }
+  .settings {
+    margin-top: 2.5rem;
+  }
+  .settings h2 {
+    margin: 0 0 0.75rem;
+    font-size: 2rem;
+    line-height: 1.1;
+    scroll-margin-top: 24px;
+  }
+  .settings > .lead {
+    max-width: 70ch;
   }
   .more {
     margin: 40px 0 0;
