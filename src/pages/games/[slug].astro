@@ -10,6 +10,7 @@ import SectionBar from '../../components/SectionBar.astro';
 import Showcase from '../../components/Showcase.astro';
 import { getDownloads } from '../../lib/downloads';
 import { DISCORD_URL } from '../../lib/links';
+import { guideMenus, SETTINGS_SECTION } from '../../lib/menus';
 import { formatDate, formatSize } from '../../lib/releases';
 import { statusChip } from '../../lib/status';
 
@@ -31,7 +32,13 @@ const hasFaq = headings.some((h) => h.slug === 'common-questions');
 // The game's guide (src/content/guides/<slug>.md), if it has one: a page of its own, linked from a box here.
 const guide = await getEntry('guides', game.id);
 const guideUrl = `/games/${game.id}/guide/`;
-const guideSections = guide ? (await render(guide)).headings.filter((h) => h.depth === 2) : [];
+const guideSections = guide
+  ? [
+      ...(await render(guide)).headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+      // The settings menus the guide rebuilds are a section of their own there (src/lib/menus.ts).
+      ...((await guideMenus(game.id)).length > 0 ? [SETTINGS_SECTION] : []),
+    ]
+  : [];
 const dl = playable ? await getDownloads(game) : null;
 // The sticky bar under a playable game's banner: one link per section the page really has.
 const sectionLinks = [

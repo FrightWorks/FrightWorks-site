@@ -1,0 +1,715 @@
+# Night of 100 Frights' own settings menu, F10. Written from the game's source at v1.3.0:
+# wiicompiled/runtime/include/settings_table.h (names, values, help text and defaults of the settings with fixed
+# values) and wiicompiled/runtime/src/settings_overlay.cpp (the pages, their order and the other rows' text).
+# The pages, sections, rows and values are in the menu's order, and the help text is the menu's own.
+# Left out: rows the PC builds don't show (MetalFX, macOS only), "Unrecognized controllers" (only with such a
+# controller connected) and LAN Play (hidden in the game).
+title: "In the game: F10"
+where: "Press F10 while playing, or Back / Select on a controller as long as no mapping uses it. The game pauses while it's open."
+version: v1.3.0
+# What launcher-game/game.json turns on in the FrightWorks Launcher for this game.
+features: [discExtras, xboxLayout, holidays, modPatches, discord, achievements, texturePacks]
+screens:
+  - name: Settings
+    pages:
+      - name: Display
+        sections:
+          - title: Screen
+            rows:
+              - label: Display mode
+                kind: choice
+                help: "A window, borderless fullscreen (F11 switches), or exclusive fullscreen, which asks the display for the closest mode at the game's frame rate (60 Hz, or the frame interpolation target)."
+                default: Borderless fullscreen
+                choices:
+                  - label: Window
+                  - label: Borderless fullscreen
+                    note: "F11 switches between this and a window."
+                  - label: Exclusive fullscreen
+                    note: "Asks the display for the closest mode at the game's frame rate."
+              - label: Fullscreen monitor
+                kind: choice
+                only: Windows
+                help: "The screen fullscreen uses (F11 or Display mode). Automatic uses the one the game window is on."
+                default: Automatic
+                choices:
+                  - label: Automatic
+                    note: "The screen the game window is on."
+                  - label: A connected monitor
+                    note: "Every monitor that is connected is listed by its name."
+              - label: V-Sync
+                kind: toggle
+                on: false
+                help: "Each frame waits for the display: stops tearing, and can add a little input delay."
+          - title: Picture
+            rows:
+              - label: Resolution
+                kind: choice
+                help: |-
+                  How sharply the game is drawn: higher is sharper and harder on the graphics card. Auto matches the window or screen.
+
+                  1x is 480 lines, the original picture's height; the width follows the picture shape. While this row is selected the menu also says what size the game is drawing at now.
+                default: "2.25x (1080p)"
+                choices:
+                  - label: "Auto (screen size)"
+                    note: "Matches the window or screen."
+                  - label: "0.5x (240p)"
+                  - label: "0.75x (360p)"
+                  - label: "1x (480p)"
+                    note: "The original picture's height."
+                  - label: "1.5x (720p)"
+                  - label: "2x (960p)"
+                  - label: "2.25x (1080p)"
+                  - label: "3x (1440p)"
+                  - label: "4x (1920p)"
+                  - label: "4.5x (4K)"
+                  - label: "6x (2880p)"
+                    note: "Not available with frame interpolation on."
+                  - label: "8x (3840p)"
+                    note: "Not available with frame interpolation on."
+              - label: Picture shape
+                kind: choice
+                help: |-
+                  Original 4:3 is the picture the game was made for. 16:9 is widescreen, Fill Window stretches to the window, and Cinematic is a 2.39:1 letterbox.
+
+                  Switching between 4:3 and the wide shapes takes a restart for the game's own screens.
+                default: Fill Window
+                choices:
+                  - label: "Original 4:3"
+                    note: "The picture the game was made for."
+                  - label: "16:9"
+                    note: "Widescreen."
+                  - label: Fill Window
+                    note: "Stretches to the window."
+                  - label: "Cinematic 2.39:1"
+                    note: "A 2.39:1 letterbox."
+              - label: Frame rate
+                kind: choice
+                restart: true
+                help: "30 fps is the game's original speed; 60 fps is smoother, and the game keeps its speed. Frame interpolation (Graphics) needs 60 fps."
+                default: "30 fps (original)"
+                choices:
+                  - label: "30 fps (original)"
+                    note: "The game's original speed."
+                  - label: "60 fps"
+                    note: "Smoother, and the game keeps its speed."
+              - label: HDR calibration
+                kind: action
+                only: Windows
+                help: "Brightness controls and real HDR test patterns. Turning HDR on or off takes effect after a restart."
+                page:
+                  title: HDR calibration
+                  sections:
+                    - title: HDR calibration
+                      note: "Under the sliders the game shows two live HDR test patches, Normal picture and Bright highlights. The normal picture should feel comfortable; bright highlights should keep the checker detail. They need HDR on in the game and in Windows."
+                      rows:
+                        - label: HDR on next start
+                          kind: toggle
+                          on: false
+                          restart: true
+                          help: "Turning HDR on or off takes effect after a restart. Windows HDR settings are not changed."
+                        - label: Paper white
+                          kind: slider
+                          min: 80
+                          max: 1000
+                          step: 10
+                          start: 200
+                          unit: " nits"
+                          help: "The brightness of the normal picture: set it for comfortable viewing."
+                        - label: Peak highlights
+                          kind: slider
+                          min: 80
+                          max: 10000
+                          step: 50
+                          start: 1000
+                          unit: " nits"
+                          help: "The brightest highlights (sparkles, lamps). They never fall below paper white."
+          - title: Performance
+            rows:
+              - label: Show FPS
+                kind: toggle
+                on: false
+                help: "A frame counter in the corner of the screen."
+
+      - name: Graphics
+        sections:
+          - title: Quality
+            rows:
+              - label: HD textures
+                kind: choice
+                restart: true
+                help: "Sharper textures from your texture packs. Off shows the game's original textures."
+                default: "On"
+                choices:
+                  - label: "On"
+                    note: "Sharper textures from your texture packs."
+                  - label: "Off (original textures)"
+                    note: "The game's original textures."
+              - label: Anti-aliasing
+                kind: choice
+                restart: true
+                help: "Smooths jagged edges. Higher is smoother and harder on the graphics card."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: 2x MSAA
+                  - label: 4x MSAA
+                  - label: 8x MSAA
+          - title: Experimental
+            note: "These might show visual glitches."
+            rows:
+              - label: Frame interpolation
+                kind: choice
+                help: |-
+                  Draws extra frames between the game's own for smoother motion.
+
+                  Only works at 60 fps, so it stays off at 30 fps: Display > Frame rate sets that, and takes a restart. It can't show more frames than your display refreshes, and 6x and 8x resolution aren't available with it on.
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: 120 FPS
+                  - label: 180 FPS
+              - label: Motion blur
+                kind: choice
+                help: "Blurs fast motion a little, like a film camera."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: Extra low
+                  - label: Low
+                  - label: Medium
+                  - label: High
+                  - label: Extra high
+              - label: Ink outlines
+                kind: choice
+                help: "Cartoon lines around characters and objects. Bold also draws sharp edges inside them."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: Thin
+                    note: "Lines around characters and objects."
+                  - label: Bold
+                    note: "Also draws sharp edges inside them."
+              - label: Ambient occlusion
+                kind: choice
+                help: "Soft shade where surfaces meet: in corners, creases and under things."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: Low
+                  - label: Medium
+              - label: Bloom
+                kind: choice
+                help: "A soft glow around lit windows, lamp light, fire and sparkles."
+                default: "Off"
+                choices:
+                  - label: "Off"
+                  - label: Low
+                  - label: Medium
+                  - label: High
+          - title: More
+            rows:
+              - label: Advanced
+                kind: action
+                help: "Sharp lettering and icons, the copy filter, shader compiling and the graphics API. The defaults suit nearly everyone."
+                page:
+                  title: Advanced graphics
+                  sections:
+                    - title: Advanced graphics
+                      rows:
+                        - label: Sharp lettering
+                          kind: toggle
+                          on: true
+                          restart: true
+                          help: "Redraws the menu and caption lettering at a high resolution."
+                        - label: Sharp icons
+                          kind: toggle
+                          on: true
+                          restart: true
+                          help: "Redraws the pause menu and map icons at a high resolution where no texture pack has them."
+                        - label: Disable copy filter
+                          kind: toggle
+                          on: true
+                          help: "Skips the console's blur filter on copied frames, for a sharper picture."
+                        - label: Skip draws while shaders compile
+                          kind: toggle
+                          on: true
+                          help: "Leaves out what isn't ready to draw yet instead of waiting for it, so the game doesn't stutter while new shaders compile."
+                        - label: Graphics API
+                          kind: choice
+                          only: Windows
+                          restart: true
+                          help: "What the game draws with. Leave it on Automatic unless the game won't start or draws wrongly."
+                          default: Automatic
+                          choices:
+                            - label: Automatic
+                            - label: Direct3D 12
+                            - label: Vulkan
+                        - label: In use now
+                          kind: info
+                          value: "The API the game is drawing with"
+
+      - name: Audio
+        sections:
+          - title: Volume
+            rows:
+              - label: Master
+                kind: slider
+                min: 0
+                max: 100
+                step: 5
+                start: 100
+                unit: "%"
+                help: "Everything the game plays."
+              - label: Music
+                kind: slider
+                min: 0
+                max: 100
+                step: 5
+                start: 100
+                unit: "%"
+                help: "The music in the levels and menus."
+              - label: Sound effects
+                kind: slider
+                min: 0
+                max: 100
+                step: 5
+                start: 100
+                unit: "%"
+                help: "Footsteps, monsters, power-ups and the rest of the world."
+              - label: Menus
+                kind: slider
+                min: 0
+                max: 100
+                step: 5
+                start: 100
+                unit: "%"
+                help: "The game's menu sounds."
+              - label: Voices
+                kind: slider
+                min: 0
+                max: 100
+                step: 5
+                start: 100
+                unit: "%"
+                help: "Scooby, Shaggy and the rest of the gang talking."
+          - title: Mute
+            rows:
+              - label: Mute all sound
+                kind: toggle
+                on: false
+                help: "Silences the game. The mute shortcut does the same at any time."
+              - label: Mute shortcut
+                kind: action
+                value: '\'
+                help: "The key that mutes and unmutes the game at any time. Select it, then press a key."
+              - label: Mute music while other media plays
+                kind: toggle
+                on: false
+                help: "The game's music goes quiet while another app plays music or video."
+          - title: Advanced
+            rows:
+              - label: Mix audio on a worker thread
+                kind: toggle
+                on: true
+                help: "Mixes the game's sound off the game thread. Turn this off if you suspect an audio problem; the mix then runs inline as it used to."
+
+      - name: Controls
+        sections:
+          - title: Controller
+            rows:
+              - label: Port
+                kind: choice
+                help: "Every connected gamepad controls Scooby (player 1), mapped for its type. The settings on this page and the pages under it are for the port chosen here."
+                default: Port 1
+                choices:
+                  - label: Port 1
+                  - label: Port 2
+                  - label: Port 3
+                  - label: Port 4
+              - label: Controller
+                kind: choice
+                help: "The connected controller that drives this port. None leaves it free."
+                default: A connected controller
+                choices:
+                  - label: None
+                    note: "Leaves the port free."
+                  - label: A connected controller
+                    note: "Every controller that is connected is listed by its name."
+              - label: Original Xbox controls
+                kind: toggle
+                on: false
+                help: |-
+                  On: A jump, X head smash, B dig / enter / talk and back in menus, Y on-screen display, LT gum, RT run, White soap bubble (LB), Black sneak (RB), Start pause; Black and White work together with the triggers. The hints say so too from the next level load.
+
+                  Off (GameCube): B head smash and back, X dig, Z + L bubble, Z + R sneak.
+
+                  Gamepads only; Gamepad buttons stays in GameCube buttons either way. While it is on, two more rows choose the pad buttons that work as the Xbox's Black (sneak) and White (soap bubble) buttons.
+              - label: Match my controller
+                kind: toggle
+                on: true
+                help: "Original Xbox controls for an Xbox controller, GameCube controls for a GameCube controller, until you choose them yourself. Other or mixed controllers leave them as they are."
+              - label: Vibration
+                kind: toggle
+                on: true
+                help: "Controller vibration, for every port."
+          - title: Buttons and devices
+            rows:
+              - label: Gamepad buttons
+                kind: action
+                help: "Button presets (GameCube, Original Xbox, Classic Controller Pro, PlayStation), each button of this port's controller, and how far a trigger or stick has to go."
+                page:
+                  title: Gamepad buttons
+                  sections:
+                    - title: Gamepad buttons
+                      rows:
+                        - label: Port
+                          kind: choice
+                          help: "The buttons on this page are for the port chosen here."
+                          default: Port 1
+                          choices:
+                            - label: Port 1
+                            - label: Port 2
+                            - label: Port 3
+                            - label: Port 4
+                    - title: Button presets
+                      rows:
+                        - label: GameCube
+                          kind: action
+                          value: Apply
+                          help: "The default buttons, with the GameCube layout."
+                        - label: Original Xbox
+                          kind: action
+                          value: Apply
+                          help: "The default buttons, with Original Xbox controls turned on."
+                        - label: Classic Controller Pro
+                          kind: action
+                          value: Apply
+                          help: "The SNES-style diamond (A right, B bottom, X top, Y left), the shoulders as the GameCube triggers and Z on Back / Select."
+                        - label: PlayStation
+                          kind: action
+                          value: Apply
+                          help: "The shoulders as the GameCube triggers and Z on Create / Share."
+                    - title: Buttons
+                      note: "One row for each GameCube button, showing the controller input it is on."
+                      rows:
+                        - label: Each button
+                          kind: action
+                          value: Its input
+                          help: |-
+                            Select it, then press a controller button, pull a trigger or move a stick. A second input (the button shown below, or a click on + Second) works as well as the first. With no input for 10 seconds the binding is cleared.
+
+                            LT / L2 and RT / R2 are the triggers, LB / L1 and RB / R1 the shoulders.
+
+                            A button on a trigger or stick gets a threshold row under it: how far the trigger or stick has to go before it counts as a press.
+              - label: Keyboard and mouse
+                kind: action
+                value: "On"
+                help: "Play with the keyboard and mouse, together with a gamepad, and choose the keys."
+                page:
+                  title: Keyboard and mouse
+                  sections:
+                    - title: Keyboard and mouse
+                      rows:
+                        - label: Port
+                          kind: choice
+                          help: "The keyboard drives this port together with its gamepad."
+                          default: Port 1
+                          choices:
+                            - label: Port 1
+                            - label: Port 2
+                            - label: Port 3
+                            - label: Port 4
+                        - label: Keyboard and mouse
+                          kind: toggle
+                          on: true
+                          help: "Play with the keyboard and mouse on this port, together with a gamepad. F10 opens these settings."
+                        - label: Use the WASD + mouse preset
+                          kind: action
+                          help: "Sets every key at once: WASD moves, IJKL turns the camera, and the mouse buttons and the keys around WASD do the rest."
+                    - title: Buttons
+                      note: "One row for each GameCube button, showing its key."
+                      rows:
+                        - label: Each button
+                          kind: action
+                          value: Its key
+                          help: "Select it, then press a key or click a mouse button. Backspace or Delete clears it."
+                    - title: Stick and trigger keys
+                      note: "One row for each direction of the two sticks and for each trigger."
+                      rows:
+                        - label: Each direction
+                          kind: action
+                          value: Its key
+                          help: "Select it, then press a key or click a mouse button. Backspace or Delete clears it."
+              - label: Wii Remotes
+                kind: action
+                help: "Wii Remotes and Wii U Pro Controllers over Bluetooth: pairing, scanning and calibration."
+                page:
+                  title: Wii Remotes
+                  sections:
+                    - title: "Wii Remotes (Bluetooth)"
+                      note: "Under these rows the page shows what is connected on the chosen port, and for a Wii Remote its accelerometer calibration."
+                      rows:
+                        - label: Use Wii Remotes and Wii U Pro Controllers
+                          kind: toggle
+                          on: true
+                          restart: true
+                          help: |-
+                            Takes effect when the game restarts. Turn this off if you use a Mayflash DolphinBar.
+
+                            Pairing: Windows Settings > Bluetooth > Add device, then press 1+2 (or the red SYNC button) on the remote. Leave the PIN empty. A remote that was paired before also needs to be turned on with 1+2 or SYNC.
+                        - label: Keep scanning for Wii Remotes
+                          kind: toggle
+                          on: false
+                          help: "Like Dolphin's Continuous Scanning: while no Wii controller is connected, Bluetooth is checked every 2 seconds, so a remote that dropped out or was turned on after launch comes back by itself."
+                        - label: Rescan now
+                          kind: action
+                          value: Not scanning
+                          help: "Looks for Wii Remotes again: press 1+2 on the remote while it scans."
+              - label: Expressions
+                kind: action
+                help: "For advanced mappings: Dolphin's input expressions, combined with the button mapping."
+                page:
+                  title: Expressions
+                  sections:
+                    - title: "Expressions (Dolphin syntax)"
+                      note: "Optional. An expression's result is combined with the button mapping: the operators ! & | ^ and the functions if, min, max, clamp, timer, toggle, hold, tap, pulse, smooth and deadzone work as in Dolphin."
+                      rows:
+                        - label: Import from Dolphin
+                          kind: action
+                          help: "Reads the expressions from your Dolphin configuration. The row says where it looks."
+                        - label: Each control
+                          kind: action
+                          value: Its expression
+                          help: "One row for each control. Select it and type an expression (A or a click starts typing), then press Enter."
+
+      - name: Game
+        sections:
+          - title: Game
+            rows:
+              - label: Intro movies
+                kind: choice
+                help: "Whether the logo and intro movies play when the game starts."
+                default: Play them
+                choices:
+                  - label: Play them
+                  - label: Skip them
+              - label: Holiday events
+                kind: choice
+                restart: true
+                help: "Fireworks and decorations outside Mystic Manor and in the playground, on their real dates, or on the day you pick here."
+                default: "By today's date"
+                choices:
+                  - label: "By today's date"
+                    note: "Each event on its real date."
+                  - label: "Off"
+                  - label: "New Year's Day"
+                  - label: "St. Patrick's Day"
+                  - label: Fourth of July
+                  - label: Halloween
+                  - label: Christmas
+                  - label: Confetti fireworks
+              - label: Discord status
+                kind: toggle
+                on: true
+                restart: true
+                help: "With the Discord app running, your status shows the level you're on, your completion and Snacks, with buttons for friends to get the game. Discord's Activity Privacy settings decide who sees it."
+          - title: More
+            rows:
+              - label: Speedrun timer
+                kind: action
+                help: "A run timer with splits, in speedrun.com's categories: the overlay, its corner, and the files each run is saved to."
+                page:
+                  title: Speedrun timer
+                  sections:
+                    - title: Speedrun timer
+                      rows:
+                        - label: Speedrun overlay
+                          kind: toggle
+                          on: false
+                          help: "The run's time in a corner of the screen, with your last splits. As on speedrun.com, a run starts when you press New Game; a boss splits when its defeat movie starts. The timer runs whether the overlay shows or not."
+                        - label: Category
+                          kind: choice
+                          help: "The categories are speedrun.com's. A change counts from the next New Game. Warping out of a boss before its movie (allowed in All Bosses and Reverse Boss Order) skips its split."
+                          default: "Any%"
+                          choices:
+                            - label: "Any%"
+                              note: "Ends the moment the Mastermind is defeated."
+                            - label: All Bosses
+                              note: "Ends the moment the fourth boss is defeated."
+                            - label: "100%"
+                              note: "Ends at the Mastermind's defeat or 100% completion, whichever comes last. speedrun.com checks the save."
+                            - label: All Monster Tokens
+                              note: "Ends at the Mastermind's defeat or the 21st Monster Token, whichever comes last."
+                            - label: Reverse Boss Order
+                              note: "Ends the moment the fourth boss is defeated (the Black Knight, in this category's order)."
+                            - label: Warpless
+                              note: "Ends the moment the Mastermind is defeated."
+                            - label: No Levels Early
+                              note: "Ends the moment the Mastermind is defeated."
+                            - label: "Cheat%"
+                              note: "Ends the moment the Mastermind is defeated."
+                        - label: Splits shown
+                          kind: slider
+                          min: 0
+                          max: 8
+                          step: 1
+                          start: 3
+                          help: "How many of the last splits the overlay lists above the time."
+                        - label: Time without loads
+                          kind: toggle
+                          on: true
+                          help: "A second, smaller time under the run's time, less the loading between scenes. speedrun.com times runs in real time; this one is for comparing your own runs."
+                        - label: Corner
+                          kind: choice
+                          help: "Where on the screen the overlay goes."
+                          default: Top left
+                          choices:
+                            - label: Top left
+                            - label: Top right
+                            - label: Bottom left
+                            - label: Bottom right
+                        - label: Save each run
+                          kind: toggle
+                          on: true
+                          help: "When a run ends, its splits go to the Speedruns folder beside your saves: a spreadsheet (CSV) and a LiveSplit splits file, both named by the date and the category."
+                        - label: Open the Speedruns folder
+                          kind: action
+                          help: "Opens the folder with your saved runs."
+                    - title: This run
+                      note: "The run's category, its time so far, the time without loads and the last split. No run yet: it starts when you press New Game on the title screen."
+              - label: Achievements
+                kind: action
+                help: "The list of achievements, and which of them you have."
+                page:
+                  title: Achievements
+                  sections:
+                    - title: Achievements
+                      note: "Achievements are kept locally for this installation, across saves. Under this row every achievement is listed by group, as Unlocked or Locked: select one to see how to unlock it."
+                      rows:
+                        - label: Reset local achievements
+                          kind: action
+                          help: "Permanently removes this installation's achievement unlocks. Your saves are not changed."
+          - title: Play time
+            note: "Counted while you play or pause, not during loads or movies, and kept when you save. Saves from before this version start at 0. Your Discord status shows it too."
+            rows:
+              - label: On this save
+                kind: info
+                value: Load a save or start a new game
+
+      - name: Extras
+        sections:
+          - title: Textures
+            rows:
+              - label: Texture packs
+                kind: action
+                value: 0 on
+                help: "HD texture packs: switch them on or off, put them in order, download the launcher's packs or add your own."
+                page:
+                  title: Texture packs
+                  sections:
+                    - title: Texture packs
+                      note: "No texture packs yet. Download one below, or put a pack's folder in the texture packs folder. Each pack you have is a row here, and higher in the list wins: left / right switch a pack off or on, A picks it up to move it up or down, and X (or Delete) removes a downloaded one."
+                    - title: Downloads
+                      rows:
+                        - label: Scooby-HD
+                          kind: action
+                          value: 604 MB
+                          help: |-
+                            Nearly every texture in the game redrawn at 6x with AI upscaling (1670 textures).
+
+                            A downloads it. While it downloads, A again stops it.
+                        - label: Menu pack
+                          kind: action
+                          value: 51 MB
+                          help: |-
+                            The menu screens (title, main menu, options, pause menu and maps) redrawn at 8x, and the HD Creeper window in the hub.
+
+                            A downloads it. While it downloads, A again stops it.
+                    - title: Your own packs
+                      note: "Your texture_replacements folder and mods win over every pack. To keep this order the pack folders are numbered (10-, 20-, ...)."
+                      rows:
+                        - label: Open the texture packs folder
+                          kind: action
+                          help: "Put a pack's folder in here (its PNG or DDS textures anywhere inside it) and it joins the list above."
+                        - label: Look again
+                          kind: action
+                          help: "Reads the texture packs folder again."
+          - title: Discs
+            rows:
+              - label: Discs
+                kind: action
+                help: |-
+                  Choose another GameCube disc, or add the PS2 or Xbox extras (the story scenes played in the game, and from an Xbox disc its textures and sound). The game restarts to its disc page for it.
+
+                  Progress since your last save is lost.
+          - title: Mods
+            rows:
+              - label: Mods
+                kind: action
+                help: |-
+                  Switch mods on or off, or add one from its zip. The game restarts to its mods page for it, where no mod is in use, and again when you go back.
+
+                  Progress since your last save is lost.
+          - title: Developer
+            rows:
+              - label: Developer tools
+                kind: toggle
+                on: false
+                restart: true
+                help: "The F8 dev menu, F3 video recording and a DEV mark on the screen. Achievements are off while it is on, and a save made with it on can't unlock them."
+          - title: Folders
+            note: "Updates are set up in the launcher."
+            rows:
+              - label: Saves
+                kind: action
+                help: "Opens the folder with your save files."
+              - label: Settings and mods
+                kind: action
+                help: "Opens the folder with Config.toml, your texture packs and your mods."
+              - label: Screenshots
+                kind: action
+                help: "Opens the folder F2's screenshots go to."
+
+      - name: About
+        sections:
+          - title: "FrightWorks: Night of 100 Frights"
+            note: "A native PC port of Scooby-Doo! Night of 100 Frights (GameCube), built on WiiCompiled and Aurora. It runs your own copy of the game."
+            rows:
+              - label: Project page
+                kind: action
+                value: F1
+                help: "Opens the project page in your browser."
+          - title: This build
+            rows:
+              - label: Version
+                kind: info
+                value: The version you have
+              - label: Graphics API
+                kind: info
+                value: The API the game is drawing with
+          - title: Keys
+            rows:
+              - label: "Settings, and back to the game"
+                kind: info
+                value: F10 / Esc / Back
+              - label: Fullscreen or window
+                kind: info
+                value: F11
+              - label: Screenshot
+                kind: info
+                value: F2
+              - label: Project page in your browser
+                kind: info
+                value: F1
+              - label: "Dev menu (developer tools on)"
+                kind: info
+                value: F8
+              - label: "Video recording (developer tools on, needs ffmpeg)"
+                kind: info
+                value: F3
+              - label: Change the page here
+                kind: info
+                value: "LB / RB, Q / E"
+              - label: Back to the game from here
+                kind: info
+                value: B / Start / Esc

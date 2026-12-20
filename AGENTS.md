@@ -44,6 +44,16 @@ pulls the `github-pages` artifact of each successful run on `main` within a few 
   pictures of a switch must be the same size and the same view. Show only what the game's latest release does, and
   say so in the block's `note` when a picture isn't what it may be taken for (the no100f "original" side is the port
   at the original settings, not a GameCube capture).
+- `src/content/menus/*.yaml` → the guide's Settings section (`src/components/SettingsMenu.astro`, with
+  `SettingsRows.astro`; `src/lib/menus.ts` picks the files): the settings menus rebuilt to click through, each row
+  with what it does and what its values mean. `<slug>.yaml` is that game's own menu (no100f: F10) and
+  `launcher.yaml` the FrightWorks Launcher's, shown on the guide of every game that has a menu file, without the
+  rows whose `feature` that game's file doesn't list. The pages, rows, values, defaults and help text are the
+  menus' own, taken from the source at the latest release (no100f: `settings_table.h` and `settings_overlay.cpp`;
+  launcher: `MainWindow.cs` and `MainWindow.Games.cs`), and `version` says which release: when a release changes a
+  menu, bring the file up to it. It is a model, and says so: nothing in it may look like it changes the game. The
+  frame uses the menus' own colours, not the site's tokens. The section's id is `settings`, and the game page
+  links to it: keep it.
 - `src/lib/releases.ts`: fetches each game's latest GitHub release at build time (uses `GITHUB_TOKEN` if set). Never
   call the GitHub API from the browser. If the API fails the build still succeeds and pages fall back to
   `/releases/latest` links.
